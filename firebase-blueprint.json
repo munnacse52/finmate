@@ -1,0 +1,169 @@
+{
+  "entities": {
+    "UserRoot": {
+      "title": "UserRoot",
+      "description": "Root user document anchoring ownership for subcollections.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 254 },
+        "photoURL": { "type": "string", "maxLength": 1024 },
+        "schemaVersion": { "type": "number" },
+        "serverCreatedAt": { "type": "string", "format": "date-time" },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "schemaVersion", "serverCreatedAt", "serverUpdatedAt"]
+    },
+    "PrivateProfile": {
+      "title": "PrivateProfile",
+      "description": "Isolated private user profile, financial rules, preferences, and income sources.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "mobile": { "type": "string", "maxLength": 32 },
+        "photo": { "type": "string", "maxLength": 120000 },
+        "motivation": { "type": "string", "maxLength": 1000 },
+        "rules": { "type": "string", "maxLength": 2000 },
+        "theme": { "type": "string", "enum": ["system", "light", "dark"] },
+        "autoLock": { "type": "number" },
+        "setupDone": { "type": "boolean" },
+        "sources": { "type": "array" },
+        "clientUpdatedAt": { "type": "number" },
+        "serverCreatedAt": { "type": "string", "format": "date-time" },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "theme", "autoLock", "setupDone", "sources", "clientUpdatedAt", "serverCreatedAt", "serverUpdatedAt"]
+    },
+    "Account": {
+      "title": "Account",
+      "description": "Cash, mobile banking, or bank account metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "type": { "type": "string", "enum": ["cash", "bank"] },
+        "logo": { "type": "string", "maxLength": 32 },
+        "archived": { "type": "boolean" },
+        "clientUpdatedAt": { "type": "number" },
+        "serverCreatedAt": { "type": "string", "format": "date-time" },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "type", "logo", "archived", "clientUpdatedAt", "serverCreatedAt", "serverUpdatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Expense category.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "clientUpdatedAt": { "type": "number" },
+        "serverCreatedAt": { "type": "string", "format": "date-time" },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "clientUpdatedAt", "serverCreatedAt", "serverUpdatedAt"]
+    },
+    "Person": {
+      "title": "Person",
+      "description": "Loan counterparty person record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "clientUpdatedAt": { "type": "number" },
+        "serverCreatedAt": { "type": "string", "format": "date-time" },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "clientUpdatedAt", "serverCreatedAt", "serverUpdatedAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Immutable-ID ledger transaction entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": {
+          "type": "string",
+          "enum": [
+            "opening",
+            "add",
+            "expense",
+            "borrow",
+            "lend",
+            "borrow_repay",
+            "lend_repay",
+            "savings_deposit",
+            "savings_withdraw",
+            "adjustment"
+          ]
+        },
+        "amount": { "type": "number" },
+        "accountId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "time": { "type": "string", "minLength": 5, "maxLength": 5, "pattern": "^\\d{2}:\\d{2}$" },
+        "note": { "type": "string", "maxLength": 500 },
+        "categoryId": { "type": "string", "maxLength": 128 },
+        "source": { "type": "string", "maxLength": 100 },
+        "personId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "number" },
+        "clientUpdatedAt": { "type": "number" },
+        "serverCreatedAt": { "type": "string", "format": "date-time" },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "type", "amount", "accountId", "date", "time", "createdAt", "clientUpdatedAt", "serverCreatedAt", "serverUpdatedAt"]
+    },
+    "Goal": {
+      "title": "Goal",
+      "description": "Savings goal with target amount and date range.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "target": { "type": "number" },
+        "start": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "end": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "clientUpdatedAt": { "type": "number" },
+        "serverCreatedAt": { "type": "string", "format": "date-time" },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "target", "start", "end", "clientUpdatedAt", "serverCreatedAt", "serverUpdatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserRoot" },
+      "description": "User account metadata root document"
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/PrivateProfile" },
+      "description": "Private user profile, preferences, and income sources (docId = 'profile')"
+    },
+    "/users/{userId}/accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/Account" },
+      "description": "User financial accounts"
+    },
+    "/users/{userId}/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "User expense categories"
+    },
+    "/users/{userId}/persons/{personId}": {
+      "schema": { "$ref": "#/entities/Person" },
+      "description": "User loan contacts"
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "User financial ledger transactions"
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": { "$ref": "#/entities/Goal" },
+      "description": "User savings goals"
+    }
+  }
+}

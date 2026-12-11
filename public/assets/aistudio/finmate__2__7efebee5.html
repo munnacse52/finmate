@@ -1,0 +1,2327 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2878B8">
+<title>FinMate — Personal Money Manager</title>
+<style>
+/* ================= THEME TOKENS ================= */
+:root{
+  --bg:#FFFFFF; --text:#202B3C; --muted:#6B7A8D; --primary:#2878B8;
+  --primary-soft:#E4EFF8; --card:#EAF0F5; --card2:#F5F8FA;
+  --green:#25845A; --red:#D64545; --border:#DCE5EE;
+  --shadow:0 1px 2px rgba(32,43,60,.05), 0 6px 18px rgba(32,43,60,.06);
+  --nav-bg:rgba(255,255,255,.96);
+}
+[data-theme="dark"]{
+  --bg:#0F151D; --text:#E8EEF6; --muted:#93A3B6; --primary:#4E9BD6;
+  --primary-soft:#1B2E40; --card:#1A2330; --card2:#141C26;
+  --green:#4FBF8B; --red:#F06B6B; --border:#26313F;
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 6px 18px rgba(0,0,0,.3);
+  --nav-bg:rgba(15,21,29,.96);
+}
+/* ================= BASE ================= */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Bengali","Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);color:var(--text);font-size:14px;line-height:1.45;
+  -webkit-font-smoothing:antialiased;overscroll-behavior-y:none;
+  transition:background .18s ease,color .18s ease;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none;padding:0}
+input,select,textarea{background:var(--bg);border:1px solid var(--border);border-radius:10px;
+  padding:11px 12px;width:100%;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7A8D' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");
+  background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
+svg{display:block}
+::-webkit-scrollbar{width:0;height:0}
+
+#app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;
+  background:var(--bg);position:relative}
+#view{flex:1;padding-bottom:88px}
+
+/* ================= APP BAR ================= */
+.appbar{position:sticky;top:0;z-index:40;background:var(--bg);display:flex;align-items:center;
+  gap:8px;padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top))}
+.appbar-title{font-size:16px;font-weight:650;letter-spacing:-.2px;flex:1;text-align:center}
+.appbar-left{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+.icon-btn{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;
+  background:var(--card);color:var(--text);flex:none;transition:transform .12s,background .15s}
+.icon-btn:active{transform:scale(.93)}
+.icon-btn.plain{background:transparent}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--primary);color:#fff;
+  display:grid;place-items:center;font-weight:700;font-size:15px;flex:none;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+
+/* ================= LAYOUT ================= */
+.page{padding:0 14px 24px}
+.card{background:var(--card);border-radius:16px;padding:14px}
+.card.flat{background:var(--card2)}
+.section-head{display:flex;align-items:center;justify-content:space-between;
+  margin:18px 2px 9px}
+.section-head h3{margin:0;font-size:15px;font-weight:650;letter-spacing:-.15px}
+.link{color:var(--primary);font-size:13px;font-weight:600}
+.muted{color:var(--muted)}
+.hidden{display:none !important}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.grow{flex:1;min-width:0}
+.divider{height:1px;background:var(--border);margin:12px 0}
+
+/* ================= BALANCE HERO ================= */
+.hero{background:linear-gradient(160deg,var(--primary),#1E5F95);border-radius:20px;
+  padding:18px;color:#fff;box-shadow:0 8px 24px rgba(40,120,184,.22)}
+[data-theme="dark"] .hero{background:linear-gradient(160deg,#1E5F95,#173F63);
+  box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.hero .lbl{font-size:12px;opacity:.82;letter-spacing:.3px;text-transform:uppercase;font-weight:600}
+.hero .bal{font-size:26px;font-weight:750;letter-spacing:-.6px;margin-top:3px;
+  font-variant-numeric:tabular-nums}
+.hero-sub{display:flex;gap:10px;margin-top:16px}
+.hero-sub > div{flex:1;background:rgba(255,255,255,.14);border-radius:13px;padding:10px 12px;
+  transition:background .15s}
+.hero-sub > div:active{background:rgba(255,255,255,.24)}
+.hero-sub .k{font-size:11px;opacity:.85;font-weight:600;letter-spacing:.2px}
+.hero-sub .v{font-size:16px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+
+/* bank panel */
+.bank-panel{overflow:hidden;max-height:0;transition:max-height .32s cubic-bezier(.4,0,.2,1)}
+.bank-panel.open{max-height:640px}
+.bank-row{display:flex;align-items:center;gap:10px;padding:9px 0}
+.bank-row + .bank-row{border-top:1px solid var(--border)}
+.acct-logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  font-weight:800;font-size:12px;color:#fff;flex:none;letter-spacing:.2px}
+.acct-logo.lg{width:42px;height:42px;border-radius:12px;font-size:14px}
+
+/* ================= LISTS ================= */
+.tx{display:flex;align-items:center;gap:11px;padding:10px 0}
+.tx + .tx{border-top:1px solid var(--border)}
+.tx-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
+.tx-ic svg{width:18px;height:18px;stroke-width:1.9}
+.tx-title{font-size:13.5px;font-weight:600;letter-spacing:-.1px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-sub{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;margin-top:1px}
+.tx-amt{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;flex:none;letter-spacing:-.2px}
+.amt-in{color:var(--green)}
+.amt-out{color:var(--red)}
+.amt-neutral{color:var(--text)}
+
+.li{display:flex;align-items:center;gap:11px;padding:13px 14px;background:var(--card);
+  border-radius:14px;margin-bottom:9px;transition:transform .12s}
+.li:active{transform:scale(.985)}
+.li .t{font-size:14px;font-weight:600}
+.li .s{font-size:11.5px;color:var(--muted);margin-top:1px}
+
+/* ================= CHIPS / SEGMENTS ================= */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chip{padding:8px 14px;border-radius:100px;background:var(--card);font-size:12.5px;
+  font-weight:600;white-space:nowrap;flex:none;color:var(--muted);transition:.15s}
+.chip.active{background:var(--primary);color:#fff}
+.seg{display:flex;background:var(--card);border-radius:12px;padding:4px;gap:4px}
+.seg-btn{flex:1;padding:10px;border-radius:9px;font-size:13px;font-weight:600;
+  color:var(--muted);transition:.15s}
+.seg-btn.active{background:var(--bg);color:var(--primary);box-shadow:var(--shadow)}
+
+/* ================= FORM ================= */
+.field{margin-bottom:14px}
+.field > label{display:block;font-size:12px;font-weight:650;color:var(--muted);
+  margin-bottom:6px;letter-spacing:.15px}
+.amount-input{font-size:24px;font-weight:750;padding:14px 16px;text-align:center;
+  letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;padding:14px;border-radius:13px;font-size:14.5px;font-weight:650;
+  text-align:center;transition:transform .12s,opacity .15s;letter-spacing:-.1px}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--primary);color:#fff;margin-top:6px}
+.btn.danger{background:var(--red);color:#fff}
+.btn.ghost{background:var(--card);color:var(--text)}
+.btn.sm{padding:10px 14px;font-size:13px;width:auto;border-radius:11px}
+
+/* ================= TABBAR ================= */
+#tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;
+  display:flex;background:var(--nav-bg);backdrop-filter:blur(14px);
+  border-top:1px solid var(--border);z-index:60;
+  padding-bottom:env(safe-area-inset-bottom)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;
+  color:var(--muted);font-size:10.5px;font-weight:600;transition:color .15s}
+.tab svg{width:22px;height:22px;stroke-width:1.85}
+.tab.active{color:var(--primary)}
+.tab.add{justify-content:center}
+.tab.add .fab{width:44px;height:44px;border-radius:14px;background:var(--primary);color:#fff;
+  display:grid;place-items:center;box-shadow:0 4px 14px rgba(40,120,184,.4);margin-top:-14px}
+.tab.add .fab svg{width:24px;height:24px;stroke-width:2.4}
+
+/* ================= OVERLAY / SHEET ================= */
+.overlay{position:fixed;inset:0;background:rgba(16,24,34,.5);z-index:70;
+  animation:fade .18s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;
+  background:var(--bg);border-radius:22px 22px 0 0;z-index:71;padding:8px 14px 26px;
+  padding-bottom:calc(26px + env(safe-area-inset-bottom));animation:slideUp .24s cubic-bezier(.2,.8,.3,1);
+  max-height:88dvh;overflow-y:auto}
+@keyframes slideUp{from{transform:translate(-50%,100%)}to{transform:translate(-50%,0)}}
+.handle{width:40px;height:4px;border-radius:2px;background:var(--border);margin:8px auto 14px}
+.sheet h3{margin:0 0 14px;font-size:16px;font-weight:650}
+
+/* ================= PROGRESS / CHARTS ================= */
+.prog{height:9px;border-radius:100px;background:var(--card2);overflow:hidden;
+  border:1px solid var(--border)}
+.prog > i{display:block;height:100%;border-radius:100px;
+  background:linear-gradient(90deg,var(--primary),#4FA3DD);transition:width .4s ease}
+[data-theme="dark"] .prog{background:#0C1219}
+.bars{display:flex;align-items:flex-end;gap:14px;height:130px;padding:8px 4px 0}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;
+  justify-content:flex-end;gap:6px;min-width:0}
+.bar-wrap{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.bar{width:70%;max-width:54px;border-radius:8px 8px 4px 4px;transition:height .4s ease;min-height:3px}
+.bar-val{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+.bar-lbl{font-size:10.5px;color:var(--muted);font-weight:600;text-align:center}
+.legend{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:12px}
+.legend span{display:flex;align-items:center;gap:6px;font-size:11.5px;
+  color:var(--muted);font-weight:600}
+.legend i{width:9px;height:9px;border-radius:3px;flex:none}
+
+/* ================= LOCK / SETUP ================= */
+.center-screen{min-height:100dvh;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:28px 22px;text-align:center}
+.pin-dots{display:flex;gap:16px;justify-content:center;margin:26px 0 6px}
+.pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--border);
+  transition:.18s}
+.pin-dot.filled{background:var(--primary);border-color:var(--primary);transform:scale(1.1)}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:290px;
+  margin-top:26px}
+.key{height:60px;border-radius:17px;background:var(--card);font-size:22px;font-weight:600;
+  display:grid;place-items:center;transition:transform .1s,background .12s}
+.key:active{transform:scale(.94);background:var(--border)}
+.key.blank{background:transparent;pointer-events:none}
+.brand-mark{width:58px;height:58px;border-radius:18px;background:var(--primary);
+  display:grid;place-items:center;color:#fff;margin-bottom:16px;
+  box-shadow:0 8px 22px rgba(40,120,184,.35)}
+
+/* ================= MISC ================= */
+.empty{text-align:center;padding:38px 20px;color:var(--muted)}
+.empty svg{width:38px;height:38px;stroke-width:1.4;margin:0 auto 12px;opacity:.5}
+.empty .t{font-size:14px;font-weight:650;color:var(--text);margin-bottom:4px}
+.empty .s{font-size:12.5px;line-height:1.5}
+#toast{position:fixed;bottom:100px;left:50%;transform:translate(-50%,14px);
+  background:#202B3C;color:#fff;padding:11px 18px;border-radius:11px;font-size:13px;
+  font-weight:600;z-index:200;opacity:0;pointer-events:none;transition:.22s;
+  max-width:88vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+[data-theme="dark"] #toast{background:#EDF3FA;color:#0F151D}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.pill{display:inline-block;padding:3px 9px;border-radius:100px;font-size:10.5px;
+  font-weight:700;letter-spacing:.2px}
+.pill.pending{background:rgba(214,69,69,.13);color:var(--red)}
+.pill.partial{background:rgba(230,160,30,.15);color:#B7791F}
+.pill.paid{background:rgba(37,132,90,.14);color:var(--green)}
+[data-theme="dark"] .pill.partial{color:#E0A93C}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.stat{background:var(--card2);border-radius:12px;padding:11px 12px}
+.stat .k{font-size:11px;color:var(--muted);font-weight:650;letter-spacing:.2px}
+.stat .v{font-size:15px;font-weight:750;margin-top:3px;font-variant-numeric:tabular-nums;
+  letter-spacing:-.3px}
+#print-area{display:none}
+@media print{
+  body{background:#fff}
+  body > *:not(#print-area){display:none !important}
+  #print-area{display:block !important;padding:0;color:#111;font-size:11px}
+  #print-area h1{font-size:19px;margin:0 0 4px}
+  #print-area table{width:100%;border-collapse:collapse;margin-top:12px}
+  #print-area th,#print-area td{border:1px solid #ccd;padding:5px 6px;text-align:left;font-size:10px}
+  #print-area th{background:#eef3f8;font-weight:700}
+  #print-area .ph{margin-bottom:10px;color:#555}
+}
+
+/* ================= RESPONSIVE / DESKTOP ================= */
+[data-act]{cursor:pointer}
+.desk-only{display:none !important}
+.cols{display:block}
+@media (max-width:899px){
+  #tabs.sub{display:none}
+}
+@media (min-width:900px){
+  .desk-only{display:flex !important}
+  #app{max-width:none;margin:0}
+  body.has-nav #app{padding-left:232px}
+  #view{padding-bottom:32px}
+  .appbar{padding-left:28px;padding-right:28px}
+  .page{padding:0 28px 36px}
+  #view .appbar,#view .page{max-width:680px;margin-left:auto;margin-right:auto}
+  #view[data-screen=history] .appbar,#view[data-screen=history] .page,
+  #view[data-screen=loans] .appbar,#view[data-screen=loans] .page{max-width:820px}
+  #view[data-screen=home] .appbar,#view[data-screen=home] .page,
+  #view[data-screen=reports] .appbar,#view[data-screen=reports] .page{max-width:1180px}
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-items:start}
+  .hero{padding:24px}.hero .bal{font-size:34px}
+  .bars{height:190px}
+  .card{padding:18px}
+  .li:hover,.tx:hover{background:var(--card2)}
+  .tx{padding:12px 6px;border-radius:10px}
+
+  #tabs{left:0;top:0;bottom:0;transform:none;width:232px;max-width:none;flex-direction:column;
+    border-top:none;border-right:1px solid var(--border);padding:22px 14px;gap:4px;
+    align-items:stretch;justify-content:flex-start}
+  #tabs::before{content:"FinMate";order:-2;font-size:21px;font-weight:800;letter-spacing:-.5px;
+    color:var(--primary);padding:4px 12px 20px}
+  .tab{flex:none;flex-direction:row;gap:12px;padding:11px 12px;border-radius:12px;
+    font-size:13.5px;justify-content:flex-start;align-items:center}
+  .tab:hover{background:var(--card)}
+  .tab.active{background:var(--primary-soft)}
+  .tab svg{width:20px;height:20px}
+  .tab.add{order:-1;background:var(--primary);color:#fff;margin-bottom:12px}
+  .tab.add:hover{background:var(--primary);opacity:.92}
+  .tab.add .fab{width:auto;height:auto;background:none;box-shadow:none;margin:0;border-radius:0}
+  .tab.add .fab svg{width:20px;height:20px}
+  .tab.add span[style]{margin-top:0 !important}
+
+  .sheet{top:50%;bottom:auto;transform:translate(-50%,-50%);border-radius:22px;max-width:460px;
+    max-height:86vh;padding-bottom:26px;animation:pop .18s ease}
+  @keyframes pop{from{opacity:0;transform:translate(-50%,-48%)}to{opacity:1;transform:translate(-50%,-50%)}}
+  #toast{bottom:32px}
+}
+</style>
+</head>
+<body>
+<div id="app"><div id="view"></div></div>
+<div id="print-area"></div>
+
+<script>
+/* =========================================================
+   FinMate — Personal Finance Manager
+   Single-file, offline-first, localStorage-backed.
+   ========================================================= */
+"use strict";
+
+/* ---------------- helpers ---------------- */
+const $  = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const uid = ()=> Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clamp = (n,a,b)=>Math.min(b,Math.max(a,n));
+const num = v => { const n = parseFloat(String(v).replace(/[^\d.\-]/g,"")); return isFinite(n)?n:0; };
+
+function todayStr(){ const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+function nowTime(){ const d=new Date();
+  return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; }
+function fmt(n){
+  const v = Math.round((+n||0)*100)/100;
+  const s = Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:0,maximumFractionDigits:2});
+  return (v<0?"-":"")+"৳"+s;
+}
+function fmtShort(n){
+  const v = Math.abs(n);
+  if(v>=1e6) return "৳"+(v/1e6).toFixed(1)+"M";
+  if(v>=1e3) return "৳"+(v/1e3).toFixed(1)+"k";
+  return "৳"+Math.round(v);
+}
+function fmtDate(d){
+  if(!d) return "";
+  const dt = new Date(d+"T00:00:00");
+  if(isNaN(dt)) return d;
+  return dt.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
+}
+function fmtDateShort(d){
+  const dt = new Date(d+"T00:00:00");
+  if(isNaN(dt)) return d;
+  const t = todayStr();
+  if(d===t) return "Today";
+  const y = new Date(); y.setDate(y.getDate()-1);
+  const ys = `${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,"0")}-${String(y.getDate()).padStart(2,"0")}`;
+  if(d===ys) return "Yesterday";
+  return dt.toLocaleDateString("en-GB",{day:"2-digit",month:"short"});
+}
+function fmtTime(t){
+  if(!t) return "";
+  const [h,m]=t.split(":").map(Number);
+  const ap = h<12?"AM":"PM"; const hh = h%12||12;
+  return `${hh}:${String(m||0).padStart(2,"0")} ${ap}`;
+}
+function monthStart(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-01`; }
+
+let toastTimer;
+function toast(msg){
+  let t = $("#toast");
+  if(!t){ t=document.createElement("div"); t.id="toast"; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"),2300);
+}
+
+/* ---------------- icons ---------------- */
+const ICONS = {
+  home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.6V21h13V9.6"/>',
+  history:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.2 1.9"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  loans:'<path d="M4 7h13l-3-3"/><path d="M20 17H7l3 3"/>',
+  reports:'<path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/>',
+  settings:'<circle cx="12" cy="12" r="3.2"/><path d="M19.1 14.6a1.5 1.5 0 0 0 .3 1.7l.1.1a1.9 1.9 0 1 1-2.7 2.7l-.1-.1a1.5 1.5 0 0 0-2.5 1.1v.2a1.9 1.9 0 1 1-3.8 0v-.1a1.5 1.5 0 0 0-2.6-1.1l-.1.1a1.9 1.9 0 1 1-2.7-2.7l.1-.1a1.5 1.5 0 0 0-1.1-2.5H3.8a1.9 1.9 0 1 1 0-3.8h.2a1.5 1.5 0 0 0 1.1-2.6l-.1-.1a1.9 1.9 0 1 1 2.7-2.7l.1.1a1.5 1.5 0 0 0 2.5-1.1V3.8a1.9 1.9 0 1 1 3.8 0v.2a1.5 1.5 0 0 0 2.6 1.1l.1-.1a1.9 1.9 0 1 1 2.7 2.7l-.1.1a1.5 1.5 0 0 0 1.1 2.5h.2a1.9 1.9 0 1 1 0 3.8h-.2a1.5 1.5 0 0 0-1.4 1z"/>',
+  back:'<path d="M15 19l-7-7 7-7"/>',
+  chevron:'<path d="M9 5l7 7-7 7"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16.7 16.7"/>',
+  close:'<path d="M6 6l12 12M18 6L6 18"/>',
+  trash:'<path d="M3 6h18M8 6V4h8v2M6.5 6l1 14h9l1-14"/>',
+  edit:'<path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M14 6l4 4"/>',
+  wallet:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18"/><circle cx="17" cy="14.8" r="1.1"/>',
+  bank:'<path d="M3 10l9-6 9 6"/><path d="M5.5 10v8M18.5 10v8M9.5 10v8M14.5 10v8M3 21h18"/>',
+  savings:'<path d="M12 3v3.5"/><path d="M8.2 6.5h7.6a5 5 0 0 1 5 5v2.6a5 5 0 0 1-5 5H8.2a5 5 0 0 1-5-5v-2.6a5 5 0 0 1 5-5z"/><circle cx="9" cy="12.6" r="1"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.2 8-6.2s8 2.2 8 6.2"/>',
+  check:'<path d="M4 12.5l5 5L20 6.5"/>',
+  fingerprint:'<path d="M12 4.2a7.8 7.8 0 0 0-7.8 7.8v2a18 18 0 0 0 1 6"/><path d="M19.8 14v-2a7.8 7.8 0 0 0-3.9-6.7"/><path d="M8.2 20.2a16 16 0 0 1-1-5.2v-3a4.8 4.8 0 0 1 9.6 0v3a14 14 0 0 0 .5 4"/><path d="M11.2 12v3a12 12 0 0 0 1 4.6"/>',
+  arrowDown:'<path d="M12 4.5v14M6 12.5l6 6 6-6"/>',
+  arrowUp:'<path d="M12 19.5v-14M6 11.5l6-6 6 6"/>',
+  download:'<path d="M12 3.5v11M7 10l5 5 5-5M4 20.5h16"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  lock:'<rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  filter:'<path d="M3 5h18M6.5 12h11M10 19h4"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2 12h2M20 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/>',
+  moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.6"/>',
+  adjust:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v9M8 12h8"/>'
+};
+function svg(name, size){
+  const s = size||20;
+  return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]||""}</svg>`;
+}
+
+/* ---------------- account logos ---------------- */
+const LOGOS = {
+  cash:   {bg:"#25845A", txt:"৳"},
+  bkash:  {bg:"#E2136E", txt:"bK"},
+  nagad:  {bg:"#EE7623", txt:"N"},
+  rocket: {bg:"#8C3494", txt:"R"},
+  dbbl:   {bg:"#0F4C8A", txt:"DB"},
+  other:  {bg:"#6B7A8D", txt:"৳"}
+};
+function acctLogo(a, big){
+  const l = LOGOS[a.logo] || LOGOS.other;
+  return `<div class="acct-logo${big?" lg":""}" style="background:${l.bg}">${esc(l.txt)}</div>`;
+}
+
+/* =========================================================
+   DATA MODEL
+   ========================================================= */
+const STORE_KEY = "finmate.db.v1";
+
+function defaultDB(){
+  return {
+    v:1,
+    settings:{
+      theme:"system", pinHash:null, pinSalt:null,
+      biometric:false, bioId:null, autoLock:2, setupDone:false
+    },
+    profile:{ name:"", mobile:"", photo:null, motivation:"", rules:"" },
+    accounts:[
+      {id:"cash",   name:"Cash",           type:"cash", logo:"cash",   archived:false},
+      {id:"bkash",  name:"bKash",          type:"bank", logo:"bkash",  archived:false},
+      {id:"nagad",  name:"Nagad",          type:"bank", logo:"nagad",  archived:false},
+      {id:"rocket", name:"Rocket",         type:"bank", logo:"rocket", archived:false},
+      {id:"dbbl",   name:"DBBL",           type:"bank", logo:"dbbl",   archived:false},
+      {id:"other",  name:"Other Accounts", type:"bank", logo:"other",  archived:false}
+    ],
+    categories:[
+      {id:"food",      name:"Food"},
+      {id:"transport", name:"Transport"},
+      {id:"medicine",  name:"Medicine"},
+      {id:"personal",  name:"Personal"},
+      {id:"othercat",  name:"Other"}
+    ],
+    sources:["Family Allowance","Pocket Money","Salary","Gift","Other"],
+    persons:[],
+    transactions:[],
+    goals:[]
+  };
+}
+
+let DB = loadDB();
+
+function loadDB(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return defaultDB();
+    const d = JSON.parse(raw);
+    return migrate(d);
+  }catch(e){ console.warn("load failed",e); return defaultDB(); }
+}
+function migrate(d){
+  const def = defaultDB();
+  d.settings     = Object.assign({}, def.settings, d.settings||{});
+  d.profile      = Object.assign({}, def.profile,  d.profile||{});
+  d.accounts     = Array.isArray(d.accounts)   ? d.accounts   : def.accounts;
+  d.categories   = Array.isArray(d.categories) ? d.categories : def.categories;
+  d.sources      = Array.isArray(d.sources)    ? d.sources    : def.sources;
+  d.persons      = Array.isArray(d.persons)    ? d.persons    : [];
+  d.transactions = Array.isArray(d.transactions)? d.transactions : [];
+  d.goals        = Array.isArray(d.goals)      ? d.goals      : [];
+  return d;
+}
+function save(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }
+  catch(e){ toast("Could not save data"); console.error(e); }
+}
+
+/* =========================================================
+   FINANCIAL ENGINE
+   Every balance is derived from the transaction ledger.
+   ========================================================= */
+function effects(t){
+  const a = +t.amount || 0;
+  const out = { accounts:[], savings:0 };
+  switch(t.type){
+    case "opening":          out.accounts.push({id:t.accountId, delta:+a}); break;
+    case "add":              out.accounts.push({id:t.accountId, delta:+a}); break;
+    case "expense":          out.accounts.push({id:t.accountId, delta:-a}); break;
+    case "borrow":           out.accounts.push({id:t.accountId, delta:+a}); break;
+    case "lend":             out.accounts.push({id:t.accountId, delta:-a}); break;
+    case "borrow_repay":     out.accounts.push({id:t.accountId, delta:-a}); break;
+    case "lend_repay":       out.accounts.push({id:t.accountId, delta:+a}); break;
+    case "savings_deposit":  out.accounts.push({id:t.accountId, delta:-a}); out.savings += a; break;
+    case "savings_withdraw": out.accounts.push({id:t.accountId, delta:+a}); out.savings -= a; break;
+    case "adjustment":       out.accounts.push({id:t.accountId, delta:+a}); break;
+  }
+  return out;
+}
+
+function balances(){
+  const bal = {};
+  DB.accounts.forEach(a=>bal[a.id]=0);
+  let savings = 0;
+  for(const t of DB.transactions){
+    const e = effects(t);
+    for(const x of e.accounts){
+      if(bal[x.id]===undefined) bal[x.id]=0;
+      bal[x.id] += x.delta;
+    }
+    savings += e.savings;
+  }
+  return {bal, savings};
+}
+
+function summary(){
+  const {bal, savings} = balances();
+  let cash=0, bank=0;
+  DB.accounts.forEach(a=>{
+    if(a.type==="cash") cash += bal[a.id]||0;
+    else bank += bal[a.id]||0;
+  });
+  return {
+    bal, savings, cash, bank, total: cash + bank,
+    payable:    totalPayable(),
+    receivable: totalReceivable()
+  };
+}
+
+function personOutstanding(personId){
+  let payable=0, receivable=0;
+  for(const t of DB.transactions){
+    if(t.personId !== personId) continue;
+    if(t.type==="borrow")          payable    += t.amount;
+    if(t.type==="borrow_repay")    payable    -= t.amount;
+    if(t.type==="lend")            receivable += t.amount;
+    if(t.type==="lend_repay")      receivable -= t.amount;
+  }
+  return { payable: Math.max(0,round2(payable)), receivable: Math.max(0,round2(receivable)) };
+}
+function totalPayable(){
+  let p=0; for(const t of DB.transactions){
+    if(t.type==="borrow") p+=t.amount;
+    if(t.type==="borrow_repay") p-=t.amount;
+  } return Math.max(0,round2(p));
+}
+function totalReceivable(){
+  let p=0; for(const t of DB.transactions){
+    if(t.type==="lend") p+=t.amount;
+    if(t.type==="lend_repay") p-=t.amount;
+  } return Math.max(0,round2(p));
+}
+const round2 = n => Math.round(n*100)/100;
+
+const TX_LABEL = {
+  opening:"Opening Balance", add:"Add Money", expense:"Expense",
+  borrow:"Borrowed", lend:"Lent", borrow_repay:"Borrow Repayment",
+  lend_repay:"Lent Repayment", savings_deposit:"Savings Deposit",
+  savings_withdraw:"Savings Withdrawal", adjustment:"Adjustment"
+};
+function txDirection(t){
+  switch(t.type){
+    case "add": case "borrow": case "lend_repay": case "savings_withdraw": return "in";
+    case "expense": case "lend": case "borrow_repay": case "savings_deposit": return "out";
+    case "adjustment": return t.amount>=0?"in":"out";
+    default: return "neutral";
+  }
+}
+function txTitle(t){
+  if(t.type==="expense"){
+    const c = DB.categories.find(c=>c.id===t.categoryId);
+    return c ? c.name : "Expense";
+  }
+  if(t.type==="add") return t.source || "Add Money";
+  if(t.type==="borrow"||t.type==="lend"||t.type==="borrow_repay"||t.type==="lend_repay"){
+    const p = DB.persons.find(p=>p.id===t.personId);
+    return (p?p.name:"Unknown") + " · " + TX_LABEL[t.type];
+  }
+  return TX_LABEL[t.type] || t.type;
+}
+function txIcon(t){
+  switch(t.type){
+    case "expense": return "wallet";
+    case "add": return "arrowDown";
+    case "borrow": return "arrowDown";
+    case "lend": return "arrowUp";
+    case "borrow_repay": return "arrowUp";
+    case "lend_repay": return "arrowDown";
+    case "savings_deposit": return "savings";
+    case "savings_withdraw": return "savings";
+    case "adjustment": return "adjust";
+    default: return "wallet";
+  }
+}
+function txIconColor(t){
+  const d = txDirection(t);
+  if(t.type==="savings_deposit"||t.type==="savings_withdraw") return "var(--primary)";
+  if(d==="in") return "var(--green)";
+  if(d==="out") return "var(--red)";
+  return "var(--muted)";
+}
+function accountName(id){
+  const a = DB.accounts.find(a=>a.id===id);
+  return a ? a.name : "—";
+}
+function sortedTx(){
+  return [...DB.transactions].sort((a,b)=>{
+    const ka = (a.date||"")+"T"+(a.time||"00:00");
+    const kb = (b.date||"")+"T"+(b.time||"00:00");
+    if(ka!==kb) return ka<kb?1:-1;
+    return (b.createdAt||0)-(a.createdAt||0);
+  });
+}
+
+/* goal saved = net savings activity inside the goal window */
+function goalSaved(g){
+  let s=0;
+  for(const t of DB.transactions){
+    if(t.date < g.start || t.date > g.end) continue;
+    if(t.type==="savings_deposit")  s += t.amount;
+    if(t.type==="savings_withdraw") s -= t.amount;
+  }
+  return Math.max(0, round2(s));
+}
+
+/* =========================================================
+   APP STATE / ROUTER
+   ========================================================= */
+let nav = [{screen:"home", params:{}}];
+let sheet = null;
+let locked = !!DB.settings.pinHash;
+
+function cur(){ return nav[nav.length-1]; }
+function go(screen, params={}){
+  nav.push({screen, params});
+  history.pushState({d:nav.length},"");
+  render();
+}
+function goRoot(screen){
+  nav = [{screen, params:{}}];
+  render();
+}
+function back(){
+  if(sheet){ sheet=null; render(); return true; }
+  if(nav.length>1){ nav.pop(); render(); return true; }
+  return false;
+}
+function showTabs(screen){
+  return ["home","history","loans","reports"].includes(screen);
+}
+
+/* =========================================================
+   THEME
+   ========================================================= */
+function applyTheme(){
+  const t = DB.settings.theme;
+  const sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const dark = t==="dark" || (t==="system" && sysDark);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+}
+if(window.matchMedia){
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ()=>{
+    if(DB.settings.theme==="system") render();
+  });
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function render(){
+  applyTheme();
+  const view = $("#view");
+  document.body.classList.remove("has-nav");
+
+  if(locked){ view.innerHTML = viewLock(); view.style.paddingBottom="0"; return; }
+  view.style.paddingBottom="";
+
+  if(!DB.settings.setupDone){ view.innerHTML = viewSetup(); return; }
+
+  const c = cur();
+  let html = "";
+  switch(c.screen){
+    case "home":     html = viewHome(); break;
+    case "history":  html = viewHistory(); break;
+    case "loans":    html = viewLoans(); break;
+    case "reports":  html = viewReports(); break;
+    case "settings": html = viewSettings(); break;
+    case "profile":  html = viewProfile(); break;
+    case "accounts": html = viewAccounts(); break;
+    case "person":   html = viewPerson(c.params.id); break;
+    case "txdetail": html = viewTxDetail(c.params.id); break;
+    case "form":     html = viewForm(c.params); break;
+    case "about":    html = viewAbout(); break;
+    default:         html = viewHome();
+  }
+
+  view.dataset.screen = c.screen;
+  document.body.classList.add("has-nav");
+  view.innerHTML = html + tabbar(c.screen, showTabs(c.screen)) + (sheet || "");
+}
+
+function tabbar(active, main){
+  const tabs = [
+    {id:"home",    label:"Home",    icon:"home"},
+    {id:"history", label:"History", icon:"history"},
+    {id:"add",     label:"Add",     icon:"plus", add:true},
+    {id:"loans",   label:"Loans",   icon:"loans"},
+    {id:"reports", label:"Reports", icon:"reports"},
+    {id:"settings", label:"Settings", icon:"settings", desk:true}
+  ];
+  return `<nav id="tabs" class="${main?"":"sub"}">${tabs.map(t=>{
+    if(t.add){
+      return `<button class="tab add" data-act="openAdd">
+        <span class="fab">${svg("plus",24)}</span>
+        <span style="margin-top:1px">${t.label}</span></button>`;
+    }
+    return `<button class="tab${t.desk?" desk-only":""} ${active===t.id?"active":""}" data-act="tab" data-tab="${t.id}">
+      ${svg(t.icon,22)}<span>${t.label}</span></button>`;
+  }).join("")}</nav>`;
+}
+
+/* =========================================================
+   LOCK SCREEN
+   ========================================================= */
+let pinBuf = "";
+let pinMode = "unlock";     // unlock | set | confirm
+let pinFirst = "";
+let pinSetupStep = 0;
+
+function viewLock(){
+  const dots = [0,1,2,3].map(i=>`<div class="pin-dot ${i<pinBuf.length?"filled":""}"></div>`).join("");
+  const bio = DB.settings.biometric && DB.settings.bioId;
+  return `
+  <div class="center-screen">
+    <div class="brand-mark">${svg("lock",26)}</div>
+    <div style="font-size:19px;font-weight:750;letter-spacing:-.3px">FinMate</div>
+    <div class="muted" style="font-size:12.5px;margin-top:4px">Enter your PIN to continue</div>
+    <div class="pin-dots">${dots}</div>
+    <div style="height:8px"></div>
+    <div class="keypad">
+      ${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="key" data-act="pin" data-k="${n}">${n}</button>`).join("")}
+      ${bio?`<button class="key" data-act="bioUnlock" style="background:transparent;color:var(--primary)">${svg("fingerprint",26)}</button>`
+           :`<div class="key blank"></div>`}
+      <button class="key" data-act="pin" data-k="0">0</button>
+      <button class="key" data-act="pin" data-k="del" style="font-size:17px">⌫</button>
+    </div>
+    ${bio?`<div class="muted" style="font-size:11.5px;margin-top:18px">Or use fingerprint sensor</div>`:""}
+  </div>`;
+}
+
+async function hashPin(pin, saltHex){
+  const data = new TextEncoder().encode(saltHex + ":" + pin);
+  if(window.crypto && crypto.subtle && crypto.subtle.digest){
+    const buf = await crypto.subtle.digest("SHA-256", data);
+    return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  }
+  // fallback (non-secure contexts): FNV-1a based, still avoids plaintext storage
+  let h1=0x811c9dc5, h2=0x01000193;
+  for(let i=0;i<data.length;i++){
+    h1 ^= data[i]; h1 = Math.imul(h1, 16777619);
+    h2 = Math.imul(h2 ^ data[i], 2654435761);
+  }
+  return (h1>>>0).toString(16).padStart(8,"0") + (h2>>>0).toString(16).padStart(8,"0");
+}
+function randSalt(){
+  if(window.crypto && crypto.getRandomValues){
+    return [...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("");
+  }
+  return Math.random().toString(16).slice(2) + Date.now().toString(16);
+}
+
+async function pinKey(k){
+  if(k==="del"){ pinBuf = pinBuf.slice(0,-1); render(); return; }
+  if(pinBuf.length>=4) return;
+  pinBuf += k;
+  render();
+  if(pinBuf.length===4){
+    setTimeout(handlePinComplete, 120);
+  }
+}
+
+async function handlePinComplete(){
+  const entered = pinBuf;
+  pinBuf = "";
+
+  if(pinMode==="unlock"){
+    const h = await hashPin(entered, DB.settings.pinSalt||"");
+    if(h === DB.settings.pinHash){ unlockApp(); }
+    else { render(); toast("Incorrect PIN"); }
+    return;
+  }
+
+  if(pinMode==="set"){
+    pinFirst = entered;
+    pinMode = "confirm";
+    render();
+    toast("Re-enter your PIN to confirm");
+    return;
+  }
+
+  if(pinMode==="confirm"){
+    if(entered === pinFirst){
+      const salt = randSalt();
+      const h = await hashPin(entered, salt);
+      DB.settings.pinSalt = salt;
+      DB.settings.pinHash = h;
+      save();
+      pinMode = "unlock"; pinFirst = "";
+      if(!DB.settings.setupDone){ /* still in setup */ }
+      render();
+      toast("PIN saved");
+      if(!DB.settings.setupDone) startSetupAfterPin();
+    } else {
+      pinMode = "set"; pinFirst = "";
+      render();
+      toast("PINs did not match. Try again.");
+    }
+  }
+}
+
+function unlockApp(){
+  locked = false;
+  lastActive = Date.now();
+  render();
+}
+
+/* -------- biometric (real WebAuthn, never faked) -------- */
+async function bioEnroll(){
+  if(!window.PublicKeyCredential || !navigator.credentials){
+    toast("Biometric authentication is not supported here"); return;
+  }
+  try{
+    const available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    if(!available){ toast("No enrolled fingerprint sensor found on this device"); return; }
+    const challenge = crypto.getRandomValues(new Uint8Array(32));
+    const userId = crypto.getRandomValues(new Uint8Array(16));
+    const cred = await navigator.credentials.create({publicKey:{
+      challenge,
+      rp:{ name:"FinMate" },
+      user:{ id:userId, name:"finmate-user", displayName: DB.profile.name || "FinMate User" },
+      pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+      authenticatorSelection:{
+        authenticatorAttachment:"platform",
+        userVerification:"required",
+        residentKey:"preferred"
+      },
+      timeout:60000,
+      attestation:"none"
+    }});
+    if(!cred) throw new Error("no credential");
+    DB.settings.bioId = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+    DB.settings.biometric = true;
+    save(); render();
+    toast("Fingerprint unlock enabled");
+  }catch(e){
+    console.warn(e);
+    toast("Fingerprint setup failed or was cancelled");
+  }
+}
+
+async function bioUnlock(){
+  if(!DB.settings.bioId){ toast("Fingerprint is not set up"); return; }
+  try{
+    const challenge = crypto.getRandomValues(new Uint8Array(32));
+    const raw = Uint8Array.from(atob(DB.settings.bioId), c=>c.charCodeAt(0));
+    const res = await navigator.credentials.get({publicKey:{
+      challenge,
+      allowCredentials:[{ id:raw, type:"public-key" }],
+      userVerification:"required",
+      timeout:60000
+    }});
+    if(res) unlockApp();
+  }catch(e){
+    console.warn(e);
+    toast("Fingerprint not recognised. Use your PIN.");
+  }
+}
+
+/* =========================================================
+   FIRST-TIME SETUP
+   ========================================================= */
+let setupStage = "welcome"; // welcome | pin
+let setupBalances = {};
+
+function startSetupAfterPin(){
+  applyOpeningBalances();
+  DB.settings.setupDone = true;
+  save();
+  nav = [{screen:"home", params:{}}];
+  lastActive = Date.now();
+  render();
+}
+
+function viewSetup(){
+  if(setupStage==="pin"){
+    const dots = [0,1,2,3].map(i=>`<div class="pin-dot ${i<pinBuf.length?"filled":""}"></div>`).join("");
+    return `
+    <div class="center-screen">
+      <div class="brand-mark">${svg("lock",26)}</div>
+      <div style="font-size:18px;font-weight:750">${pinMode==="confirm"?"Confirm PIN":"Create a PIN"}</div>
+      <div class="muted" style="font-size:12.5px;margin-top:4px">
+        ${pinMode==="confirm"?"Enter the same 4 digits again":"Choose 4 digits to protect your data"}
+      </div>
+      <div class="pin-dots">${dots}</div>
+      <div class="keypad">
+        ${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="key" data-act="pin" data-k="${n}">${n}</button>`).join("")}
+        <div class="key blank"></div>
+        <button class="key" data-act="pin" data-k="0">0</button>
+        <button class="key" data-act="pin" data-k="del" style="font-size:17px">⌫</button>
+      </div>
+      <button class="link" style="margin-top:22px" data-act="setupBack">Back</button>
+    </div>`;
+  }
+
+  const accts = DB.accounts.filter(a=>a.id!=="other");
+  return `
+  <div class="appbar"><div class="appbar-left" style="font-weight:750;font-size:17px">FinMate</div></div>
+  <div class="page">
+    <div style="text-align:center;padding:10px 0 22px">
+      <div class="brand-mark" style="margin:0 auto 14px">${svg("wallet",26)}</div>
+      <div style="font-size:20px;font-weight:750;letter-spacing:-.4px">Welcome to FinMate</div>
+      <div class="muted" style="font-size:13px;margin-top:6px;max-width:290px;margin-left:auto;margin-right:auto">
+        Your personal money manager. Start with your current balances — or skip and add them later.
+      </div>
+    </div>
+
+    <div class="section-head"><h3>Opening Balances</h3><span class="muted" style="font-size:11.5px">Optional</span></div>
+    <div class="card">
+      ${accts.map(a=>`
+        <div class="row" style="padding:8px 0">
+          ${acctLogo(a)}
+          <div class="grow" style="font-size:13.5px;font-weight:600">${esc(a.name)}</div>
+          <div style="width:130px">
+            <input type="number" inputmode="decimal" placeholder="0"
+              id="setup-${a.id}" value="${setupBalances[a.id]||""}"
+              style="text-align:right;padding:9px 11px;font-weight:650">
+          </div>
+        </div>`).join("")}
+    </div>
+
+    <button class="btn primary" style="margin-top:18px" data-act="setupContinue">Continue</button>
+    <button class="btn ghost" style="margin-top:10px" data-act="setupSkip">Skip for now</button>
+    <div class="muted" style="font-size:11px;text-align:center;margin-top:16px;line-height:1.55">
+      Data is stored only on this device. Clearing app data or uninstalling
+      will remove your records.
+    </div>
+  </div>`;
+}
+
+function collectSetupBalances(){
+  DB.accounts.filter(a=>a.id!=="other").forEach(a=>{
+    const el = document.getElementById("setup-"+a.id);
+    if(el) setupBalances[a.id] = num(el.value);
+  });
+}
+function applyOpeningBalances(){
+  Object.entries(setupBalances).forEach(([id,amt])=>{
+    if(amt>0){
+      DB.transactions.push({
+        id:uid(), type:"opening", amount:amt, accountId:id,
+        date:todayStr(), time:"00:00", note:"Opening balance",
+        createdAt:Date.now()
+      });
+    }
+  });
+}
+
+/* =========================================================
+   HOME
+   ========================================================= */
+let bankOpen = false;
+
+function viewHome(){
+  const s = summary();
+  const name = DB.profile.name ? DB.profile.name.split(" ")[0] : "there";
+  const recent = sortedTx().slice(0,5);
+  const ms = monthStats();
+  const goal = DB.goals[0];
+
+  return `
+  <div class="appbar">
+    <div class="appbar-left">
+      <button class="avatar" data-act="nav" data-screen="profile">
+        ${DB.profile.photo?`<img src="${DB.profile.photo}" alt="">`:(DB.profile.name?esc(DB.profile.name[0].toUpperCase()):svg("user",18))}
+      </button>
+      <div style="min-width:0">
+        <div class="muted" style="font-size:11px;font-weight:600">Hello,</div>
+        <div style="font-size:14px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(name)}</div>
+      </div>
+    </div>
+    <button class="icon-btn" data-act="nav" data-screen="settings">${svg("settings")}</button>
+  </div>
+
+  <div class="page">
+    <div class="cols"><div class="col">
+    <!-- BALANCE HERO -->
+    <div class="hero">
+      <div class="lbl">Total Balance</div>
+      <div class="bal">${fmt(s.total)}</div>
+      <div class="hero-sub">
+        <div data-act="noop">
+          <div class="k">Only Cash</div>
+          <div class="v">${fmt(s.cash)}</div>
+        </div>
+        <div data-act="toggleBank">
+          <div class="k" style="display:flex;align-items:center;gap:4px">
+            Only Bank
+            <span style="transition:transform .25s;display:inline-block;transform:rotate(${bankOpen?90:0}deg)">${svg("chevron",11)}</span>
+          </div>
+          <div class="v">${fmt(s.bank)}</div>
+        </div>
+      </div>
+      <div class="bank-panel ${bankOpen?"open":""}">
+        <div style="margin-top:14px;background:rgba(255,255,255,.13);border-radius:13px;padding:4px 12px">
+          ${DB.accounts.filter(a=>a.type==="bank" && (!a.archived || (s.bal[a.id]||0)!==0)).map(a=>`
+            <div class="bank-row" style="border-color:rgba(255,255,255,.18)">
+              ${acctLogo(a)}
+              <div class="grow" style="font-size:13px;font-weight:600">${esc(a.name)}</div>
+              <div style="font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums">${fmt(s.bal[a.id]||0)}</div>
+            </div>`).join("")}
+          <div class="bank-row" style="border-color:rgba(255,255,255,.18);border-top:1px solid rgba(255,255,255,.28)">
+            <div class="grow" style="font-size:13px;font-weight:700">Total Bank</div>
+            <div style="font-size:14px;font-weight:750">${fmt(s.bank)}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOANS -->
+    <div class="section-head"><h3>Loans</h3>
+      <span class="link" data-act="tab" data-tab="loans">Manage</span></div>
+    <div class="stat-grid">
+      <div class="stat">
+        <div class="k">Borrowed (Payable)</div>
+        <div class="v" style="color:var(--red)">${fmt(s.payable)}</div>
+      </div>
+      <div class="stat">
+        <div class="k">Lent (Receivable)</div>
+        <div class="v" style="color:var(--green)">${fmt(s.receivable)}</div>
+      </div>
+    </div>
+
+    <!-- SAVINGS -->
+    <div class="section-head"><h3>Savings</h3>
+      <span class="link" data-act="nav" data-screen="profile">Details</span></div>
+    <div class="card">
+      <div class="between">
+        <div>
+          <div class="muted" style="font-size:11.5px;font-weight:650">Current Savings</div>
+          <div style="font-size:21px;font-weight:750;letter-spacing:-.5px;margin-top:2px">${fmt(s.savings)}</div>
+        </div>
+        <button class="icon-btn" data-act="openAdd">${svg("plus")}</button>
+      </div>
+      <div class="divider"></div>
+      <div class="stat-grid">
+        <div class="stat" style="background:transparent;padding:0">
+          <div class="k">Total Deposited</div>
+          <div class="v" style="font-size:14px;color:var(--green)">${fmt(savingsTotals().in)}</div>
+        </div>
+        <div class="stat" style="background:transparent;padding:0">
+          <div class="k">Total Withdrawn</div>
+          <div class="v" style="font-size:14px;color:var(--red)">${fmt(savingsTotals().out)}</div>
+        </div>
+      </div>
+      ${goal?goalMini(goal):""}
+    </div>
+
+    </div><div class="col">
+    <!-- MONTHLY -->
+    <div class="section-head"><h3>This Month</h3></div>
+    <div class="card">
+      <div class="stat-grid">
+        <div class="stat">
+          <div class="k">Money Added</div>
+          <div class="v" style="color:var(--green)">${fmt(ms.added)}</div>
+        </div>
+        <div class="stat">
+          <div class="k">Expenses</div>
+          <div class="v" style="color:var(--red)">${fmt(ms.exp)}</div>
+        </div>
+        <div class="stat">
+          <div class="k">Savings In</div>
+          <div class="v">${fmt(ms.savIn)}</div>
+        </div>
+        <div class="stat">
+          <div class="k">Savings Out</div>
+          <div class="v">${fmt(ms.savOut)}</div>
+        </div>
+      </div>
+      ${Object.keys(ms.catTotals).length?`
+        <div class="divider"></div>
+        <div class="muted" style="font-size:11.5px;font-weight:650;margin-bottom:9px">Expense Categories</div>
+        ${catBars(ms.catTotals)}
+      `:""}
+    </div>
+
+    <!-- RECENT -->
+    <div class="section-head"><h3>Recent Transactions</h3>
+      <span class="link" data-act="tab" data-tab="history">View all</span></div>
+    ${recent.length ? `<div class="card">${recent.map(txRow).join("")}</div>` : emptyState("history","No transactions yet","Tap Add to record your first transaction")}
+    </div></div>
+  </div>`;
+}
+
+function goalMini(g){
+  const saved = goalSaved(g);
+  const pct = g.target>0 ? clamp(saved/g.target*100,0,100) : 0;
+  return `
+  <div class="divider"></div>
+  <div class="between" style="margin-bottom:7px">
+    <div style="font-size:12.5px;font-weight:650">${esc(g.name)}</div>
+    <div class="muted" style="font-size:11.5px;font-weight:650">${Math.round(pct)}%</div>
+  </div>
+  <div class="prog"><i style="width:${pct}%"></i></div>
+  <div class="between" style="margin-top:6px">
+    <span class="muted" style="font-size:11px">${fmt(saved)} saved</span>
+    <span class="muted" style="font-size:11px">Target ${fmt(g.target)}</span>
+  </div>`;
+}
+
+function savingsTotals(){
+  let i=0,o=0;
+  for(const t of DB.transactions){
+    if(t.type==="savings_deposit") i+=t.amount;
+    if(t.type==="savings_withdraw") o+=t.amount;
+  }
+  return {in:round2(i), out:round2(o)};
+}
+
+function monthStats(){
+  const ym = todayStr().slice(0,7);
+  let added=0,exp=0,savIn=0,savOut=0;
+  const catTotals = {};
+  for(const t of DB.transactions){
+    if(!t.date || !t.date.startsWith(ym)) continue;
+    if(t.type==="add") added += t.amount;
+    if(t.type==="expense"){
+      exp += t.amount;
+      catTotals[t.categoryId] = (catTotals[t.categoryId]||0) + t.amount;
+    }
+    if(t.type==="savings_deposit")  savIn  += t.amount;
+    if(t.type==="savings_withdraw") savOut += t.amount;
+  }
+  return {added:round2(added), exp:round2(exp), savIn:round2(savIn), savOut:round2(savOut), catTotals};
+}
+
+function catBars(catTotals){
+  const entries = Object.entries(catTotals).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  const max = Math.max(...entries.map(e=>e[1]),1);
+  return entries.map(([cid,val])=>{
+    const c = DB.categories.find(c=>c.id===cid);
+    const pct = (val/max)*100;
+    return `<div style="margin-bottom:9px">
+      <div class="between" style="margin-bottom:4px">
+        <span style="font-size:12px;font-weight:600">${esc(c?c.name:"Other")}</span>
+        <span style="font-size:11.5px;font-weight:700;color:var(--red)">${fmt(val)}</span>
+      </div>
+      <div class="prog" style="height:6px"><i style="width:${pct}%;background:var(--red)"></i></div>
+    </div>`;
+  }).join("");
+}
+
+function txRow(t){
+  const dir = txDirection(t);
+  const sign = dir==="in" ? "+" : dir==="out" ? "-" : "";
+  const cls  = dir==="in" ? "amt-in" : dir==="out" ? "amt-out" : "amt-neutral";
+  const col  = txIconColor(t);
+  const acct = t.accountId ? accountName(t.accountId) : "";
+  return `
+  <div class="tx" data-act="txdetail" data-id="${t.id}">
+    <div class="tx-ic" style="background:${col}1A;color:${col}">${svg(txIcon(t),18)}</div>
+    <div class="tx-main grow">
+      <div class="tx-title">${esc(txTitle(t))}</div>
+      <div class="tx-sub">${esc(acct)} · ${fmtDateShort(t.date)} ${fmtTime(t.time)}</div>
+    </div>
+    <div class="tx-amt ${cls}">${sign}${fmt(Math.abs(t.amount))}</div>
+  </div>`;
+}
+
+function emptyState(icon,t,s){
+  return `<div class="empty">${svg(icon,38)}<div class="t">${esc(t)}</div><div class="s">${esc(s)}</div></div>`;
+}
+
+/* =========================================================
+   HISTORY
+   ========================================================= */
+let histFilter = { q:"", type:"all", from:"", to:"", accountId:"all", categoryId:"all" };
+let histShowFilters = false;
+
+function filteredTransactions(){
+  let list = sortedTx();
+  const f = histFilter;
+  if(f.type!=="all") list = list.filter(t=>t.type===f.type);
+  if(f.from) list = list.filter(t=>t.date >= f.from);
+  if(f.to)   list = list.filter(t=>t.date <= f.to);
+  if(f.accountId!=="all") list = list.filter(t=>t.accountId===f.accountId);
+  if(f.categoryId!=="all") list = list.filter(t=>t.categoryId===f.categoryId);
+  if(f.q){
+    const q = f.q.toLowerCase();
+    list = list.filter(t=>{
+      const parts = [
+        txTitle(t), t.note||"", accountName(t.accountId),
+        TX_LABEL[t.type]||"", t.source||"",
+        (DB.categories.find(c=>c.id===t.categoryId)||{}).name||"",
+        (DB.persons.find(p=>p.id===t.personId)||{}).name||""
+      ];
+      return parts.join(" ").toLowerCase().includes(q);
+    });
+  }
+  return list;
+}
+
+function viewHistory(){
+  const list = filteredTransactions();
+  const groups = {};
+  list.forEach(t=>{ (groups[t.date] = groups[t.date]||[]).push(t); });
+
+  const typeChips = [
+    {id:"all",label:"All"},{id:"add",label:"Added"},{id:"expense",label:"Expense"},
+    {id:"borrow",label:"Borrowed"},{id:"lend",label:"Lent"},
+    {id:"savings_deposit",label:"Savings"},{id:"adjustment",label:"Adjustment"}
+  ];
+
+  return `
+  <div class="appbar"><div class="appbar-left" style="font-weight:750;font-size:17px">History</div>
+    <button class="icon-btn" data-act="toggleFilters">${svg("filter")}</button>
+  </div>
+  <div class="page">
+    <div style="position:relative;margin-bottom:10px">
+      <input id="histSearch" placeholder="Search transactions…" value="${esc(histFilter.q)}"
+        style="padding-left:40px" data-act="noop" oninput="onHistSearch(this.value)">
+      <div style="position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none">
+        ${svg("search",17)}</div>
+    </div>
+
+    <div class="chips">
+      ${typeChips.map(c=>`<button class="chip ${histFilter.type===c.id?"active":""}"
+        data-act="histType" data-val="${c.id}">${c.label}</button>`).join("")}
+    </div>
+
+    ${histShowFilters?`
+    <div class="card" style="margin-bottom:12px">
+      <div class="grid2" style="margin-bottom:10px">
+        <div><label class="muted" style="font-size:11px;font-weight:650">From</label>
+          <input type="date" id="hfFrom" value="${histFilter.from}" onchange="histFilter.from=this.value;render()"></div>
+        <div><label class="muted" style="font-size:11px;font-weight:650">To</label>
+          <input type="date" id="hfTo" value="${histFilter.to}" onchange="histFilter.to=this.value;render()"></div>
+      </div>
+      <div class="field" style="margin-bottom:10px">
+        <label>Account</label>
+        <select onchange="histFilter.accountId=this.value;render()">
+          <option value="all">All accounts</option>
+          ${DB.accounts.map(a=>`<option value="${a.id}" ${histFilter.accountId===a.id?"selected":""}>${esc(a.name)}</option>`).join("")}
+        </select>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label>Category</label>
+        <select onchange="histFilter.categoryId=this.value;render()">
+          <option value="all">All categories</option>
+          ${DB.categories.map(c=>`<option value="${c.id}" ${histFilter.categoryId===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}
+        </select>
+      </div>
+    </div>`:""}
+
+    ${list.length===0 ? emptyState("history","Nothing found","Try changing your search or filters")
+      : Object.keys(groups).sort((a,b)=>a<b?1:-1).map(d=>`
+        <div class="section-head"><h3>${fmtDateShort(d)}</h3>
+          <span class="muted" style="font-size:11.5px">${groups[d].length} item${groups[d].length>1?"s":""}</span></div>
+        <div class="card">${groups[d].map(txRow).join("")}</div>
+      `).join("")}
+  </div>`;
+}
+let histSearchTimer;
+function onHistSearch(v){
+  clearTimeout(histSearchTimer);
+  histSearchTimer = setTimeout(()=>{
+    histFilter.q = v;
+    render();
+    const el = $("#histSearch");
+    if(el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  },220);
+}
+
+/* =========================================================
+   TRANSACTION DETAIL
+   ========================================================= */
+function viewTxDetail(id){
+  const t = DB.transactions.find(t=>t.id===id);
+  if(!t) return `<div class="page">${emptyState("info","Not found","This transaction no longer exists")}</div>`;
+  const dir = txDirection(t);
+  const sign = dir==="in"?"+":dir==="out"?"-":"";
+  const cls = dir==="in"?"amt-in":dir==="out"?"amt-out":"amt-neutral";
+  const person = DB.persons.find(p=>p.id===t.personId);
+  const cat = DB.categories.find(c=>c.id===t.categoryId);
+
+  const rows = [
+    ["Type", TX_LABEL[t.type]||t.type],
+    ["Date", fmtDate(t.date)],
+    ["Time", fmtTime(t.time)],
+    ["Account", accountName(t.accountId)],
+    cat?["Category",cat.name]:null,
+    t.source?["Source",t.source]:null,
+    person?["Person",person.name]:null,
+    t.note?["Note",t.note]:null
+  ].filter(Boolean);
+
+  return `
+  <div class="appbar">
+    <button class="icon-btn" data-act="back">${svg("back")}</button>
+    <div class="appbar-title">Transaction</div>
+    <div style="width:38px"></div>
+  </div>
+  <div class="page">
+    <div style="text-align:center;padding:14px 0 22px">
+      <div class="tx-ic" style="background:${txIconColor(t)}1A;color:${txIconColor(t)};margin:0 auto 12px;width:52px;height:52px;border-radius:16px">
+        ${svg(txIcon(t),24)}</div>
+      <div style="font-size:27px;font-weight:750;letter-spacing:-.7px" class="${cls}">${sign}${fmt(Math.abs(t.amount))}</div>
+      <div class="muted" style="font-size:13px;margin-top:3px">${esc(txTitle(t))}</div>
+    </div>
+
+    <div class="card">
+      ${rows.map((r,i)=>`
+        <div class="between" style="padding:9px 0;${i?"border-top:1px solid var(--border)":""}">
+          <span class="muted" style="font-size:12.5px;font-weight:600">${esc(r[0])}</span>
+          <span style="font-size:13px;font-weight:600;text-align:right;max-width:60%">${esc(r[1])}</span>
+        </div>`).join("")}
+    </div>
+
+    ${t.type==="opening" ? `<div class="muted" style="font-size:11.5px;text-align:center;margin-top:14px;line-height:1.5">
+      Opening balances can be edited from Settings → Opening Balance.</div>` : `
+    <button class="btn primary" style="margin-top:18px" data-act="editTx" data-id="${t.id}">Edit Transaction</button>
+    <button class="btn ghost" style="margin-top:10px;color:var(--red)" data-act="deleteTx" data-id="${t.id}">Delete Transaction</button>`}
+  </div>`;
+}
+
+/* =========================================================
+   LOANS
+   ========================================================= */
+let loanTab = "borrow";
+
+function viewLoans(){
+  const persons = DB.persons.map(p=>({p, ...personOutstanding(p.id)}))
+    .filter(x=> x.payable>0 || x.receivable>0 || DB.transactions.some(t=>t.personId===x.p.id))
+    .sort((a,b)=> (b.payable+b.receivable) - (a.payable+a.receivable));
+
+  const s = summary();
+
+  return `
+  <div class="appbar"><div class="appbar-left" style="font-weight:750;font-size:17px">Loans</div></div>
+  <div class="page">
+    <div class="stat-grid" style="margin-bottom:14px">
+      <div class="stat">
+        <div class="k">Total Payable</div>
+        <div class="v" style="color:var(--red)">${fmt(s.payable)}</div>
+      </div>
+      <div class="stat">
+        <div class="k">Total Receivable</div>
+        <div class="v" style="color:var(--green)">${fmt(s.receivable)}</div>
+      </div>
+    </div>
+
+    <div class="seg" style="margin-bottom:14px">
+      <button class="seg-btn ${loanTab==="borrow"?"active":""}" data-act="loanTab" data-val="borrow">Borrow</button>
+      <button class="seg-btn ${loanTab==="lend"?"active":""}" data-act="loanTab" data-val="lend">Lend</button>
+    </div>
+
+    <div class="row" style="gap:9px;margin-bottom:14px">
+      <button class="btn primary" style="margin:0" data-act="newLoan" data-kind="${loanTab}">
+        ${loanTab==="borrow"?"Record Borrow":"Record Lend"}</button>
+    </div>
+
+    ${persons.length===0 ? emptyState("loans","No loan records","Record money you borrowed or lent to track it here")
+      : persons.map(({p,payable,receivable})=>{
+        const amt = loanTab==="borrow" ? payable : receivable;
+        const label = loanTab==="borrow" ? "Payable" : "Receivable";
+        const color = loanTab==="borrow" ? "var(--red)" : "var(--green)";
+        return `<div class="li" data-act="nav" data-screen="person" data-id="${p.id}">
+          <div class="avatar" style="background:var(--primary-soft);color:var(--primary);font-size:14px">
+            ${esc(p.name[0].toUpperCase())}</div>
+          <div class="grow">
+            <div class="t">${esc(p.name)}</div>
+            <div class="s">${label} · ${payable>0&&receivable>0?"both sides":label.toLowerCase()}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:14px;font-weight:750;color:${color};font-variant-numeric:tabular-nums">${fmt(amt)}</div>
+            ${payable>0&&receivable>0?`<div class="muted" style="font-size:10.5px">${fmt(payable)} / ${fmt(receivable)}</div>`:""}
+          </div>
+        </div>`;
+      }).join("")}
+  </div>`;
+}
+
+/* =========================================================
+   SHEETS (bottom sheets, prompts, confirmations)
+   ========================================================= */
+let sheetCb = null;
+let lastActive = Date.now();
+let hiddenAt = 0;
+
+function openSheet(inner){
+  sheet = `<div class="overlay" data-act="closeSheet"></div>
+           <div class="sheet"><div class="handle"></div>${inner}</div>`;
+  render();
+}
+function closeSheet(){ sheet = null; sheetCb = null; render(); }
+
+function formSheet(o){
+  sheetCb = o.onOk;
+  const fields = o.fields.map(x=>{
+    let ctl;
+    const ph = esc(x.placeholder||"");
+    if(x.type==="select"){
+      ctl = `<select id="sf-${x.id}">${x.options.map(op=>
+        `<option value="${esc(op.v)}" ${op.v===x.value?"selected":""}>${esc(op.l)}</option>`).join("")}</select>`;
+    } else if(x.type==="textarea"){
+      ctl = `<textarea id="sf-${x.id}" rows="3" placeholder="${ph}">${esc(x.value||"")}</textarea>`;
+    } else {
+      ctl = `<input id="sf-${x.id}" type="${x.type||"text"}" ${x.inputmode?`inputmode="${x.inputmode}"`:""}
+        ${x.maxlength?`maxlength="${x.maxlength}"`:""} ${x.type==="number"?'step="any"':""}
+        placeholder="${ph}" value="${esc(x.value ?? "")}" autocomplete="off">`;
+    }
+    return `<div class="field"><label>${esc(x.label)}</label>${ctl}</div>`;
+  }).join("");
+  openSheet(`<h3>${esc(o.title)}</h3>
+    ${o.note?`<div class="muted" style="font-size:12.5px;margin:-6px 0 14px;line-height:1.5">${esc(o.note)}</div>`:""}
+    ${fields}
+    <button class="btn primary" data-act="sheetOk">${esc(o.ok||"Save")}</button>`);
+}
+
+async function sheetOk(){
+  const cb = sheetCb; if(!cb) return;
+  const vals = {};
+  $$('[id^="sf-"]').forEach(el=>{ vals[el.id.slice(3)] = el.value; });
+  const keep = await cb(vals);
+  if(keep === false) return;
+  if(sheetCb === cb){ sheet = null; sheetCb = null; render(); }
+}
+
+function confirmSheet(title, msg, okLabel, fn, danger=true){
+  sheetCb = ()=>{ fn(); };
+  openSheet(`<h3>${esc(title)}</h3>
+    <div class="muted" style="font-size:13px;margin-bottom:16px;line-height:1.5">${esc(msg)}</div>
+    <button class="btn ${danger?"danger":"primary"}" data-act="sheetOk">${esc(okLabel)}</button>
+    <button class="btn ghost" style="margin-top:10px" data-act="closeSheet">Cancel</button>`);
+}
+
+function goBack(){
+  if(sheet){ closeSheet(); return; }
+  if(nav.length>1){
+    const n = nav.length;
+    history.back();
+    setTimeout(()=>{ if(nav.length===n && nav.length>1) back(); }, 350);
+  }
+}
+
+function openAddSheet(){
+  const items = [
+    ["add","Add Money","Pocket money, salary, gifts","arrowDown","var(--green)"],
+    ["expense","Add Expense","Food, transport, medicine…","wallet","var(--red)"],
+    ["savings_deposit","Deposit to Savings","Move money into savings","savings","var(--primary)"],
+    ["savings_withdraw","Withdraw from Savings","Move savings back to an account","savings","var(--primary)"],
+    ["borrow","Borrow","Money you took from someone","arrowDown","var(--green)"],
+    ["lend","Lend","Money you gave to someone","arrowUp","var(--red)"],
+    ["borrow_repay","Repay a Loan","Pay back what you owe","arrowUp","var(--red)"],
+    ["lend_repay","Receive Repayment","Someone paid you back","arrowDown","var(--green)"],
+    ["adjustment","Adjust Balance","Correct a mismatch","adjust","var(--muted)"]
+  ];
+  sheetCb = null;
+  openSheet(`<h3>Add Transaction</h3>${items.map(i=>`
+    <div class="li" data-act="addPick" data-kind="${i[0]}">
+      <div class="tx-ic" style="background:${i[4]}1A;color:${i[4]}">${svg(i[3],18)}</div>
+      <div class="grow"><div class="t">${i[1]}</div><div class="s">${i[2]}</div></div>
+      <span class="muted">${svg("chevron",16)}</span>
+    </div>`).join("")}`);
+}
+
+/* =========================================================
+   LEDGER VALIDATION
+   ========================================================= */
+function validateLedger(list){
+  const bal = {}, per = {}; let sav = 0;
+  for(const t of list){
+    const e = effects(t);
+    e.accounts.forEach(x=>{ bal[x.id] = (bal[x.id]||0) + x.delta; });
+    sav += e.savings;
+    if(t.personId){
+      const p = per[t.personId] = per[t.personId] || {pay:0, rec:0};
+      if(t.type==="borrow")       p.pay += t.amount;
+      if(t.type==="borrow_repay") p.pay -= t.amount;
+      if(t.type==="lend")         p.rec += t.amount;
+      if(t.type==="lend_repay")   p.rec -= t.amount;
+    }
+  }
+  for(const id in bal) if(round2(bal[id])<0) return `${accountName(id)} balance would go below zero`;
+  if(round2(sav)<0) return "Savings would go below zero";
+  for(const id in per){
+    const nm = (DB.persons.find(x=>x.id===id)||{}).name || "this person";
+    if(round2(per[id].pay)<0) return `Repayment is more than you owe ${nm}`;
+    if(round2(per[id].rec)<0) return `Repayment is more than ${nm} owes you`;
+  }
+  return null;
+}
+
+/* =========================================================
+   ADD / EDIT TRANSACTION FORM
+   ========================================================= */
+const FORM = {
+  add:             {title:"Add Money",            source:true},
+  expense:         {title:"Add Expense",          cat:true},
+  borrow:          {title:"Borrow Money",         person:true},
+  lend:            {title:"Lend Money",           person:true},
+  borrow_repay:    {title:"Repay a Loan",         person:true, existing:"payable"},
+  lend_repay:      {title:"Receive Repayment",    person:true, existing:"receivable"},
+  savings_deposit: {title:"Deposit to Savings"},
+  savings_withdraw:{title:"Withdraw from Savings"},
+  adjustment:      {title:"Adjust Balance",       signed:true}
+};
+
+function onPersonChange(){
+  const s = $("#f-person"), n = $("#f-newperson");
+  if(n) n.classList.toggle("hidden", !s || s.value!=="__new");
+}
+
+function viewForm(p){
+  const editing = p.id ? DB.transactions.find(t=>t.id===p.id) : null;
+  if(p.id && !editing){
+    return `<div class="appbar"><button class="icon-btn" data-act="back">${svg("back")}</button><div class="appbar-title">Edit</div><div style="width:38px"></div></div>
+      <div class="page">${emptyState("info","Not found","This transaction no longer exists")}</div>`;
+  }
+  const kind = editing ? editing.type : p.kind;
+  const cfg = FORM[kind];
+  const head = `<div class="appbar"><button class="icon-btn" data-act="back">${svg("back")}</button>
+    <div class="appbar-title">${editing?"Edit · ":""}${esc(cfg?cfg.title:"Transaction")}</div><div style="width:38px"></div></div>`;
+  if(!cfg) return head + `<div class="page">${emptyState("info","Unknown type","")}</div>`;
+
+  const v = editing || {amount:"", accountId:null, date:todayStr(), time:nowTime(), note:"",
+    categoryId:(DB.categories[0]||{}).id, source:DB.sources[0], personId:p.personId||null};
+
+  const accts = DB.accounts.filter(a=>!a.archived || a.id===v.accountId);
+  const accId = v.accountId || (accts.find(a=>a.id==="cash")||accts[0]||{}).id;
+
+  let extra = "";
+  if(cfg.cat){
+    extra = `<div class="field"><label>Category</label><select id="f-cat">
+      ${DB.categories.map(c=>`<option value="${c.id}" ${c.id===v.categoryId?"selected":""}>${esc(c.name)}</option>`).join("")}
+    </select></div>`;
+  }
+  if(cfg.source){
+    const srcs = DB.sources.slice();
+    if(v.source && !srcs.includes(v.source)) srcs.push(v.source);
+    extra = `<div class="field"><label>Source</label><select id="f-source">
+      ${srcs.map(s=>`<option value="${esc(s)}" ${s===v.source?"selected":""}>${esc(s)}</option>`).join("")}
+    </select></div>`;
+  }
+  if(cfg.person){
+    let list = DB.persons;
+    if(cfg.existing){
+      list = list.filter(x=> personOutstanding(x.id)[cfg.existing]>0 || x.id===v.personId);
+    }
+    const canNew = !cfg.existing;
+    if(!list.length && !canNew){
+      return head + `<div class="page">${emptyState("loans",
+        cfg.existing==="payable"?"Nothing to repay":"Nothing to collect",
+        cfg.existing==="payable"?"You have no outstanding borrowed money":"Nobody owes you money right now")}</div>`;
+    }
+    const sel = (v.personId && list.some(x=>x.id===v.personId)) ? v.personId : (list[0] ? list[0].id : "__new");
+    extra = `<div class="field"><label>Person</label>
+      <select id="f-person" onchange="onPersonChange()">
+        ${list.map(x=>{
+          const o = personOutstanding(x.id);
+          const hint = cfg.existing ? " — " + fmt(o[cfg.existing]) : "";
+          return `<option value="${x.id}" ${x.id===sel?"selected":""}>${esc(x.name)}${hint}</option>`;
+        }).join("")}
+        ${canNew?`<option value="__new" ${sel==="__new"?"selected":""}>+ New person</option>`:""}
+      </select>
+      ${canNew?`<input id="f-newperson" placeholder="Person's name" class="${sel==="__new"?"":"hidden"}" style="margin-top:8px">`:""}
+    </div>`;
+  }
+
+  const accLabel = (kind==="expense"||kind==="lend"||kind==="borrow_repay"||kind==="savings_deposit") ? "Pay from account"
+                 : (kind==="adjustment") ? "Account" : "Into account";
+
+  return head + `
+  <div class="page">
+    <div class="field" style="margin-top:6px">
+      <label style="text-align:center">Amount (৳)</label>
+      <input id="f-amount" class="amount-input" type="number" inputmode="decimal" step="any"
+        placeholder="0" value="${editing?editing.amount:""}">
+      ${cfg.signed?`<div class="muted" style="font-size:11.5px;margin-top:6px;text-align:center">
+        Positive adds money to the account, negative removes it.</div>`:""}
+    </div>
+    <div class="field"><label>${accLabel}</label><select id="f-account">
+      ${accts.map(a=>`<option value="${a.id}" ${a.id===accId?"selected":""}>${esc(a.name)}</option>`).join("")}
+    </select></div>
+    ${extra}
+    <div class="grid2">
+      <div class="field"><label>Date</label><input id="f-date" type="date" value="${esc(v.date)}"></div>
+      <div class="field"><label>Time</label><input id="f-time" type="time" value="${esc(v.time)}"></div>
+    </div>
+    <div class="field"><label>Note (optional)</label>
+      <textarea id="f-note" rows="2" placeholder="Add a note">${esc(v.note||"")}</textarea></div>
+    <button class="btn primary" data-act="saveForm" data-kind="${kind}" data-id="${editing?editing.id:""}">
+      ${editing?"Save Changes":"Save"}</button>
+  </div>`;
+}
+
+function saveForm(kind, editId){
+  const cfg = FORM[kind]; if(!cfg) return;
+  const g = id => { const el = document.getElementById(id); return el ? el.value : ""; };
+  let amount = num(g("f-amount"));
+  if(cfg.signed ? amount===0 : !(amount>0)){
+    toast(cfg.signed ? "Enter a non-zero amount" : "Enter a valid amount"); return;
+  }
+  amount = round2(amount);
+  const date = g("f-date");
+  if(!date){ toast("Choose a date"); return; }
+  const old = editId ? DB.transactions.find(t=>t.id===editId) : null;
+  const t = {
+    id: editId || uid(), type: kind, amount, accountId: g("f-account"),
+    date, time: g("f-time") || "00:00", note: g("f-note").trim(),
+    createdAt: old ? old.createdAt : Date.now()
+  };
+  if(cfg.cat)    t.categoryId = g("f-cat");
+  if(cfg.source) t.source = g("f-source");
+  let newPerson = null;
+  if(cfg.person){
+    let pid = g("f-person");
+    if(pid==="__new" || !pid){
+      const name = g("f-newperson").trim();
+      if(!name){ toast("Enter the person's name"); return; }
+      const ex = DB.persons.find(p=>p.name.toLowerCase()===name.toLowerCase());
+      if(ex) pid = ex.id; else { newPerson = {id:uid(), name}; pid = newPerson.id; }
+    }
+    t.personId = pid;
+  }
+  const list = editId ? DB.transactions.map(x=>x.id===editId ? t : x) : DB.transactions.concat([t]);
+  const err = validateLedger(list);
+  if(err){ toast(err); return; }
+  if(newPerson) DB.persons.push(newPerson);
+  DB.transactions = list;
+  save();
+  toast(editId ? "Changes saved" : "Transaction saved");
+  goBack();
+}
+
+/* =========================================================
+   PERSON (loan detail)
+   ========================================================= */
+function personTotals(id){
+  let b=0, br=0, l=0, lr=0;
+  for(const t of DB.transactions){
+    if(t.personId!==id) continue;
+    if(t.type==="borrow") b+=t.amount;
+    if(t.type==="borrow_repay") br+=t.amount;
+    if(t.type==="lend") l+=t.amount;
+    if(t.type==="lend_repay") lr+=t.amount;
+  }
+  return {b:round2(b), br:round2(br), l:round2(l), lr:round2(lr)};
+}
+function loanStatus(total, repaid){
+  if(total<=0) return null;
+  if(repaid>=total) return "paid";
+  if(repaid>0) return "partial";
+  return "pending";
+}
+function statusPill(s){
+  if(!s) return "";
+  return `<span class="pill ${s}">${s==="paid"?"Paid":s==="partial"?"Partial":"Pending"}</span>`;
+}
+
+function viewPerson(id){
+  const p = DB.persons.find(x=>x.id===id);
+  const head = `<div class="appbar"><button class="icon-btn" data-act="back">${svg("back")}</button>
+    <div class="appbar-title">${esc(p?p.name:"Person")}</div>
+    ${p?`<button class="icon-btn" data-act="renamePerson" data-id="${p.id}">${svg("edit",17)}</button>`:`<div style="width:38px"></div>`}</div>`;
+  if(!p) return head + `<div class="page">${emptyState("info","Not found","This person no longer exists")}</div>`;
+  const o = personOutstanding(id);
+  const tt = personTotals(id);
+  const txs = sortedTx().filter(t=>t.personId===id);
+  const bs = loanStatus(tt.b, tt.br), ls = loanStatus(tt.l, tt.lr);
+
+  return head + `
+  <div class="page">
+    <div class="stat-grid">
+      <div class="stat"><div class="k">You owe</div><div class="v" style="color:var(--red)">${fmt(o.payable)}</div></div>
+      <div class="stat"><div class="k">Owes you</div><div class="v" style="color:var(--green)">${fmt(o.receivable)}</div></div>
+    </div>
+
+    ${(bs||ls)?`<div class="card" style="margin-top:12px">
+      ${bs?`<div class="between"><div><div style="font-size:13px;font-weight:650">Borrowed</div>
+        <div class="muted" style="font-size:11.5px">${fmt(tt.br)} repaid of ${fmt(tt.b)}</div></div>${statusPill(bs)}</div>`:""}
+      ${bs&&ls?`<div class="divider"></div>`:""}
+      ${ls?`<div class="between"><div><div style="font-size:13px;font-weight:650">Lent</div>
+        <div class="muted" style="font-size:11.5px">${fmt(tt.lr)} received of ${fmt(tt.l)}</div></div>${statusPill(ls)}</div>`:""}
+    </div>`:""}
+
+    <div class="grid2" style="margin-top:14px">
+      ${o.payable>0?`<button class="btn primary" style="margin:0" data-act="personAct" data-kind="borrow_repay" data-id="${p.id}">Repay</button>`:""}
+      ${o.receivable>0?`<button class="btn primary" style="margin:0" data-act="personAct" data-kind="lend_repay" data-id="${p.id}">Receive Payment</button>`:""}
+      <button class="btn ghost" data-act="personAct" data-kind="borrow" data-id="${p.id}">Borrow More</button>
+      <button class="btn ghost" data-act="personAct" data-kind="lend" data-id="${p.id}">Lend More</button>
+    </div>
+
+    <div class="section-head"><h3>History</h3></div>
+    ${txs.length?`<div class="card">${txs.map(txRow).join("")}</div>`:emptyState("history","No transactions","")}
+    ${txs.length===0?`<button class="btn ghost" style="margin-top:14px;color:var(--red)" data-act="deletePerson" data-id="${p.id}">Remove Person</button>`:""}
+  </div>`;
+}
+
+/* =========================================================
+   REPORTS
+   ========================================================= */
+let repPeriod = "month";
+const CAT_COLORS = ["#2878B8","#25845A","#E0A93C","#D64545","#8C3494","#EE7623","#0F4C8A","#6B7A8D"];
+
+function periodRange(p){
+  const d = new Date(), y = d.getFullYear(), m = d.getMonth();
+  const ds = (yy,mm,dd)=>`${yy}-${String(mm+1).padStart(2,"0")}-${String(dd).padStart(2,"0")}`;
+  switch(p){
+    case "month": return {from:ds(y,m,1), to:ds(y,m,new Date(y,m+1,0).getDate()), label:"This Month"};
+    case "last":  { const e = new Date(y,m,0);
+      return {from:ds(e.getFullYear(),e.getMonth(),1), to:ds(e.getFullYear(),e.getMonth(),e.getDate()), label:"Last Month"}; }
+    case "3m":    { const s = new Date(y,m-2,1);
+      return {from:ds(s.getFullYear(),s.getMonth(),1), to:todayStr(), label:"Last 3 Months"}; }
+    case "year":  return {from:`${y}-01-01`, to:`${y}-12-31`, label:String(y)};
+    default:      return {from:"0000-01-01", to:"9999-12-31", label:"All Time"};
+  }
+}
+
+function reportData(){
+  const r = periodRange(repPeriod);
+  const list = sortedTx().filter(t=>t.date>=r.from && t.date<=r.to);
+  const s = {added:0, exp:0, sIn:0, sOut:0, bor:0, len:0, rep:0, rec:0, cats:{}};
+  list.forEach(t=>{
+    switch(t.type){
+      case "add": s.added+=t.amount; break;
+      case "expense": s.exp+=t.amount; s.cats[t.categoryId]=(s.cats[t.categoryId]||0)+t.amount; break;
+      case "savings_deposit": s.sIn+=t.amount; break;
+      case "savings_withdraw": s.sOut+=t.amount; break;
+      case "borrow": s.bor+=t.amount; break;
+      case "lend": s.len+=t.amount; break;
+      case "borrow_repay": s.rep+=t.amount; break;
+      case "lend_repay": s.rec+=t.amount; break;
+    }
+  });
+  return {r, list, s};
+}
+
+function monthlySeries(n){
+  const out = [];
+  const d = new Date();
+  for(let i=n-1;i>=0;i--){
+    const dt = new Date(d.getFullYear(), d.getMonth()-i, 1);
+    const ym = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}`;
+    let added=0, exp=0;
+    DB.transactions.forEach(t=>{
+      if(!t.date || !t.date.startsWith(ym)) return;
+      if(t.type==="add") added+=t.amount;
+      if(t.type==="expense") exp+=t.amount;
+    });
+    out.push({label: dt.toLocaleDateString("en-GB",{month:"short"}), added, exp});
+  }
+  return out;
+}
+
+function viewReports(){
+  const {r, s} = reportData();
+  const chips = [["month","This Month"],["last","Last Month"],["3m","3 Months"],["year","This Year"],["all","All Time"]];
+  const net = round2(s.added - s.exp);
+  const catEntries = Object.entries(s.cats).sort((a,b)=>b[1]-a[1]);
+  const catColor = cid => { const i = DB.categories.findIndex(c=>c.id===cid); return CAT_COLORS[(i<0?CAT_COLORS.length-1:i)%CAT_COLORS.length]; };
+  const series = monthlySeries(6);
+  const mx = Math.max(1, ...series.map(m=>Math.max(m.added,m.exp)));
+
+  return `
+  <div class="appbar"><div class="appbar-left" style="font-weight:750;font-size:17px">Reports</div></div>
+  <div class="page">
+    <div class="chips">
+      ${chips.map(c=>`<button class="chip ${repPeriod===c[0]?"active":""}" data-act="reportPeriod" data-val="${c[0]}">${c[1]}</button>`).join("")}
+    </div>
+
+    <div class="cols"><div class="col">
+    <div class="card">
+      <div class="muted" style="font-size:11.5px;font-weight:650">${esc(r.label)} · Net (Added − Expenses)</div>
+      <div style="font-size:24px;font-weight:750;letter-spacing:-.5px;margin-top:2px;color:${net>=0?"var(--green)":"var(--red)"}">${fmt(net)}</div>
+      <div class="divider"></div>
+      <div class="stat-grid">
+        <div class="stat"><div class="k">Money Added</div><div class="v" style="color:var(--green)">${fmt(s.added)}</div></div>
+        <div class="stat"><div class="k">Expenses</div><div class="v" style="color:var(--red)">${fmt(s.exp)}</div></div>
+        <div class="stat"><div class="k">Savings In</div><div class="v">${fmt(s.sIn)}</div></div>
+        <div class="stat"><div class="k">Savings Out</div><div class="v">${fmt(s.sOut)}</div></div>
+        <div class="stat"><div class="k">Borrowed</div><div class="v">${fmt(s.bor)}</div></div>
+        <div class="stat"><div class="k">Lent</div><div class="v">${fmt(s.len)}</div></div>
+        <div class="stat"><div class="k">Repaid by you</div><div class="v">${fmt(s.rep)}</div></div>
+        <div class="stat"><div class="k">Received back</div><div class="v">${fmt(s.rec)}</div></div>
+      </div>
+    </div>
+
+    <div class="section-head"><h3>Spending by Category</h3></div>
+    <div class="card">
+      ${catEntries.length?`
+        <div style="display:flex;height:10px;border-radius:100px;overflow:hidden;gap:2px;margin-bottom:14px">
+          ${catEntries.map(([cid,v])=>`<div style="flex:${v};background:${catColor(cid)}"></div>`).join("")}
+        </div>
+        ${catEntries.map(([cid,v])=>{
+          const c = DB.categories.find(c=>c.id===cid);
+          return `<div class="between" style="padding:6px 0">
+            <span style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600">
+              <i style="width:10px;height:10px;border-radius:3px;background:${catColor(cid)};display:inline-block"></i>${esc(c?c.name:"Other")}</span>
+            <span style="font-size:13px;font-weight:700">${fmt(v)}
+              <span class="muted" style="font-size:11px;font-weight:600"> · ${s.exp>0?Math.round(v/s.exp*100):0}%</span></span>
+          </div>`;}).join("")}`
+        : `<div class="muted" style="font-size:12.5px;text-align:center;padding:10px 0">No expenses in this period</div>`}
+    </div>
+
+    </div><div class="col">
+    <div class="section-head"><h3>Last 6 Months</h3></div>
+    <div class="card">
+      <div class="bars">
+        ${series.map(m=>`
+          <div class="bar-col">
+            <div class="bar-wrap" style="gap:4px">
+              <div class="bar" style="width:38%;height:${m.added/mx*100}%;background:var(--green)"></div>
+              <div class="bar" style="width:38%;height:${m.exp/mx*100}%;background:var(--red)"></div>
+            </div>
+            <div class="bar-lbl">${m.label}</div>
+          </div>`).join("")}
+      </div>
+      <div class="legend"><span><i style="background:var(--green)"></i>Money added</span><span><i style="background:var(--red)"></i>Expenses</span></div>
+    </div>
+
+    <div class="section-head"><h3>Export</h3></div>
+    <div class="grid2">
+      <button class="btn ghost" data-act="exportCSV">${"Download CSV"}</button>
+      <button class="btn ghost" data-act="printReport">Print / PDF</button>
+    </div>
+    </div></div>
+  </div>`;
+}
+
+function download(name, mime, text){
+  const b = new Blob([text], {type:mime});
+  const u = URL.createObjectURL(b);
+  const a = document.createElement("a");
+  a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u), 1500);
+}
+
+function exportCSV(){
+  const {r, list} = reportData();
+  const q = x => `"${String(x ?? "").replace(/"/g,'""')}"`;
+  const rows = [["Date","Time","Type","Account","Category","Source","Person","Amount","Note"]];
+  list.forEach(t=>{
+    const cat = DB.categories.find(c=>c.id===t.categoryId);
+    const per = DB.persons.find(p=>p.id===t.personId);
+    rows.push([t.date, t.time||"", TX_LABEL[t.type]||t.type, accountName(t.accountId),
+      cat?cat.name:"", t.source||"", per?per.name:"", t.amount, t.note||""]);
+  });
+  download(`finmate-${r.label.replace(/\s+/g,"-").toLowerCase()}.csv`, "text/csv;charset=utf-8",
+    "﻿" + rows.map(x=>x.map(q).join(",")).join("\n"));
+  toast("CSV downloaded");
+}
+
+function printReport(){
+  const {r, list, s} = reportData();
+  const pa = $("#print-area");
+  pa.innerHTML = `<h1>FinMate Report</h1>
+    <div class="ph">${esc(r.label)} · ${esc(DB.profile.name||"")} · Generated ${fmtDate(todayStr())}</div>
+    <div>Money added: <b>${fmt(s.added)}</b> &nbsp; Expenses: <b>${fmt(s.exp)}</b> &nbsp;
+      Savings in: <b>${fmt(s.sIn)}</b> &nbsp; Savings out: <b>${fmt(s.sOut)}</b></div>
+    <table><thead><tr><th>Date</th><th>Type</th><th>Account</th><th>Details</th><th>Amount</th></tr></thead><tbody>
+    ${list.map(t=>`<tr><td>${fmtDate(t.date)} ${fmtTime(t.time)}</td><td>${esc(TX_LABEL[t.type]||t.type)}</td>
+      <td>${esc(accountName(t.accountId))}</td><td>${esc(txTitle(t)+(t.note?" — "+t.note:""))}</td>
+      <td>${fmt(t.amount)}</td></tr>`).join("")}
+    </tbody></table>`;
+  setTimeout(()=>window.print(), 80);
+}
+
+/* =========================================================
+   SETTINGS
+   ========================================================= */
+function viewSettings(){
+  const st = DB.settings;
+  const row = (ic,t,s,attrs)=>`<div class="li" ${attrs}>
+    <div class="tx-ic" style="background:var(--primary-soft);color:var(--primary)">${svg(ic,18)}</div>
+    <div class="grow"><div class="t">${esc(t)}</div>${s?`<div class="s">${esc(s)}</div>`:""}</div>
+    <span class="muted">${svg("chevron",16)}</span></div>`;
+  const head = h => `<div class="section-head"><h3>${h}</h3></div>`;
+
+  return `
+  <div class="appbar"><button class="icon-btn" data-act="back">${svg("back")}</button>
+    <div class="appbar-title">Settings</div><div style="width:38px"></div></div>
+  <div class="page">
+    ${head("Account")}
+    ${row("user","Profile & Savings Goals","Name, photo, goals",'data-act="nav" data-screen="profile"')}
+    ${row("bank","Accounts","Cash, mobile banking & banks",'data-act="nav" data-screen="accounts"')}
+
+    ${head("Appearance")}
+    <div class="seg">
+      ${[["system","System"],["light","Light"],["dark","Dark"]].map(x=>
+        `<button class="seg-btn ${st.theme===x[0]?"active":""}" data-act="theme" data-val="${x[0]}">${x[1]}</button>`).join("")}
+    </div>
+
+    ${head("Security")}
+    ${row("lock","Change PIN","4-digit PIN",'data-act="changePin"')}
+    ${row("fingerprint","Fingerprint unlock", st.biometric?"Enabled — tap to turn off":"Off — tap to turn on",'data-act="toggleBio"')}
+    <div class="li" style="cursor:default">
+      <div class="tx-ic" style="background:var(--primary-soft);color:var(--primary)">${svg("calendar",18)}</div>
+      <div class="grow"><div class="t">Auto-lock</div><div class="s">Lock after leaving the app</div></div>
+      <div style="width:120px"><select onchange="DB.settings.autoLock=+this.value;save();toast('Auto-lock updated')">
+        ${[[0,"Immediately"],[1,"1 minute"],[2,"2 minutes"],[5,"5 minutes"],[10,"10 minutes"]].map(o=>
+          `<option value="${o[0]}" ${st.autoLock===o[0]?"selected":""}>${o[1]}</option>`).join("")}
+      </select></div>
+    </div>
+
+    ${head("Data")}
+    ${row("wallet","Opening Balance","Edit starting balances",'data-act="openingBal"')}
+    ${row("filter","Expense Categories","Add or remove",'data-act="manageCats"')}
+    ${row("arrowDown","Income Sources","Add or remove",'data-act="manageSrc"')}
+    ${row("download","Export Backup","Save all data as a file",'data-act="exportBackup"')}
+    ${row("history","Restore Backup","Load a FinMate backup file",'data-act="importBackup"')}
+    <div class="li" data-act="resetAll"><div class="tx-ic" style="background:rgba(214,69,69,.13);color:var(--red)">${svg("trash",18)}</div>
+      <div class="grow"><div class="t" style="color:var(--red)">Erase All Data</div><div class="s">Cannot be undone</div></div></div>
+
+    ${head("About")}
+    ${row("info","About FinMate","Version 1.0",'data-act="nav" data-screen="about"')}
+  </div>`;
+}
+
+function viewAbout(){
+  return `
+  <div class="appbar"><button class="icon-btn" data-act="back">${svg("back")}</button>
+    <div class="appbar-title">About</div><div style="width:38px"></div></div>
+  <div class="page" style="text-align:center">
+    <div class="brand-mark" style="margin:20px auto 14px">${svg("wallet",26)}</div>
+    <div style="font-size:19px;font-weight:750">FinMate</div>
+    <div class="muted" style="font-size:12.5px;margin-top:3px">Version 1.0</div>
+    <div class="card" style="margin-top:22px;text-align:left;font-size:13px;line-height:1.6">
+      FinMate is a personal money manager that works fully offline. All records are kept only on this
+      device and protected by your PIN. Use Export Backup in Settings to keep a copy, because clearing
+      app data or uninstalling will remove your records.
+    </div>
+  </div>`;
+}
+
+function manageList(kind){
+  const isCat = kind==="cat";
+  const items = isCat ? DB.categories.map(c=>({k:c.id,n:c.name})) : DB.sources.map((s,i)=>({k:String(i),n:s}));
+  sheetCb = null;
+  openSheet(`<h3>${isCat?"Expense Categories":"Income Sources"}</h3>
+    ${items.map(it=>`<div class="between" style="padding:9px 0;border-top:1px solid var(--border)">
+      <span style="font-size:13.5px;font-weight:600">${esc(it.n)}</span>
+      <button class="icon-btn plain" style="color:var(--red)" data-act="${isCat?"delCat":"delSrc"}" data-id="${esc(it.k)}">${svg("trash",17)}</button>
+    </div>`).join("")}
+    <div class="row" style="margin-top:12px">
+      <input id="newitem" placeholder="Add new…" style="flex:1">
+      <button class="btn primary sm" style="margin:0" data-act="${isCat?"addCat":"addSrc"}">Add</button>
+    </div>`);
+}
+
+function openingBalanceSheet(){
+  const cur = {};
+  DB.transactions.forEach(t=>{ if(t.type==="opening") cur[t.accountId] = (cur[t.accountId]||0) + t.amount; });
+  formSheet({
+    title:"Opening Balances",
+    note:"Starting balance of each account. Other transactions are kept as they are.",
+    fields: DB.accounts.map(a=>({id:"ob-"+a.id, label:a.name, type:"number", inputmode:"decimal", value:cur[a.id]||"", placeholder:"0"})),
+    ok:"Save",
+    onOk: v=>{
+      const list = DB.transactions.filter(t=>t.type!=="opening");
+      DB.accounts.forEach(a=>{
+        const amt = round2(num(v["ob-"+a.id]));
+        if(amt>0) list.push({id:uid(), type:"opening", amount:amt, accountId:a.id,
+          date:todayStr(), time:"00:00", note:"Opening balance", createdAt:Date.now()});
+      });
+      const err = validateLedger(list);
+      if(err){ toast(err); return false; }
+      DB.transactions = list; save(); toast("Opening balances updated");
+    }
+  });
+}
+
+function changePinSheet(){
+  formSheet({
+    title:"Change PIN",
+    fields:[
+      {id:"cur", label:"Current PIN", type:"password", inputmode:"numeric", maxlength:4},
+      {id:"nw",  label:"New PIN",     type:"password", inputmode:"numeric", maxlength:4},
+      {id:"cf",  label:"Confirm new PIN", type:"password", inputmode:"numeric", maxlength:4}
+    ],
+    ok:"Change PIN",
+    onOk: async v=>{
+      if(!/^\d{4}$/.test(v.nw)){ toast("New PIN must be 4 digits"); return false; }
+      if(v.nw!==v.cf){ toast("PINs do not match"); return false; }
+      const h = await hashPin(v.cur, DB.settings.pinSalt||"");
+      if(h!==DB.settings.pinHash){ toast("Current PIN is wrong"); return false; }
+      const salt = randSalt();
+      DB.settings.pinSalt = salt;
+      DB.settings.pinHash = await hashPin(v.nw, salt);
+      save(); toast("PIN changed");
+    }
+  });
+}
+
+function exportBackup(){
+  const copy = JSON.parse(JSON.stringify(DB));
+  Object.assign(copy.settings, {pinHash:null, pinSalt:null, bioId:null, biometric:false});
+  download(`finmate-backup-${todayStr()}.json`, "application/json", JSON.stringify(copy));
+  toast("Backup downloaded");
+}
+
+function pickFile(accept, cb){
+  const i = document.createElement("input");
+  i.type = "file"; i.accept = accept;
+  i.onchange = ()=>{ if(i.files && i.files[0]) cb(i.files[0]); };
+  i.click();
+}
+
+function importBackup(){
+  pickFile(".json,application/json", f=>{
+    const rd = new FileReader();
+    rd.onload = ()=>{
+      try{
+        const d = JSON.parse(rd.result);
+        if(!d || !Array.isArray(d.transactions) || !Array.isArray(d.accounts)) throw new Error("bad");
+        d.transactions = d.transactions.filter(t=>t && typeof t.amount==="number" && isFinite(t.amount) && TX_LABEL[t.type]);
+        confirmSheet("Restore backup?","This replaces all data currently on this device.","Restore",()=>{
+          const keep = {pinHash:DB.settings.pinHash, pinSalt:DB.settings.pinSalt,
+            biometric:DB.settings.biometric, bioId:DB.settings.bioId};
+          DB = migrate(d);
+          Object.assign(DB.settings, keep, {setupDone:true});
+          save(); goRoot("home"); toast("Backup restored");
+        });
+      }catch(e){ toast("That is not a valid FinMate backup"); }
+    };
+    rd.readAsText(f);
+  });
+}
+
+function resetAll(){
+  confirmSheet("Erase all data?","Every transaction, account, goal and your PIN will be permanently removed.","Erase Everything",()=>{
+    try{ localStorage.removeItem(STORE_KEY); }catch(e){}
+    DB = defaultDB(); locked = false;
+    setupStage = "welcome"; setupBalances = {}; pinBuf = ""; pinMode = "unlock"; pinFirst = "";
+    nav = [{screen:"home", params:{}}];
+    render(); toast("All data erased");
+  });
+}
+
+/* =========================================================
+   PROFILE & GOALS
+   ========================================================= */
+function captureProfile(){
+  const n = document.getElementById("pf-name");
+  if(!n) return;
+  DB.profile.name = n.value.trim();
+  DB.profile.mobile = (document.getElementById("pf-mobile")||{}).value || "";
+  DB.profile.motivation = (document.getElementById("pf-mot")||{}).value || "";
+  DB.profile.rules = (document.getElementById("pf-rules")||{}).value || "";
+  save();
+}
+
+function viewProfile(){
+  const p = DB.profile;
+  return `
+  <div class="appbar"><button class="icon-btn" data-act="back">${svg("back")}</button>
+    <div class="appbar-title">Profile</div><div style="width:38px"></div></div>
+  <div class="page">
+    <div style="text-align:center;padding:6px 0 18px">
+      <button class="avatar" style="width:82px;height:82px;font-size:30px;margin:0 auto" data-act="pickPhoto">
+        ${p.photo?`<img src="${p.photo}" alt="">`:(p.name?esc(p.name[0].toUpperCase()):svg("user",34))}
+      </button>
+      <div class="link" style="margin-top:8px" data-act="pickPhoto">Change photo</div>
+      ${p.photo?`<div class="muted" style="font-size:12px;margin-top:6px" data-act="removePhoto">Remove photo</div>`:""}
+    </div>
+    <div class="field"><label>Name</label><input id="pf-name" value="${esc(p.name)}" placeholder="Your name"></div>
+    <div class="field"><label>Mobile</label><input id="pf-mobile" type="tel" inputmode="tel" value="${esc(p.mobile)}" placeholder="01XXXXXXXXX"></div>
+    <div class="field"><label>Why am I saving? (motivation)</label>
+      <textarea id="pf-mot" rows="2" placeholder="e.g. A new laptop for university">${esc(p.motivation)}</textarea></div>
+    <div class="field"><label>My money rules</label>
+      <textarea id="pf-rules" rows="3" placeholder="e.g. Save 20% of every allowance">${esc(p.rules)}</textarea></div>
+    <button class="btn primary" data-act="saveProfile">Save Profile</button>
+
+    <div class="section-head"><h3>Savings Goals</h3><span class="link" data-act="addGoal">+ New goal</span></div>
+    ${DB.goals.length ? DB.goals.map(g=>{
+      const saved = goalSaved(g);
+      const pct = g.target>0 ? clamp(saved/g.target*100,0,100) : 0;
+      return `<div class="card" style="margin-bottom:10px">
+        <div class="between">
+          <div style="font-size:14px;font-weight:700">${esc(g.name)}</div>
+          <button class="icon-btn plain" style="color:var(--red)" data-act="delGoal" data-id="${g.id}">${svg("trash",17)}</button>
+        </div>
+        <div class="muted" style="font-size:11.5px;margin:2px 0 10px">${fmtDate(g.start)} → ${fmtDate(g.end)}</div>
+        <div class="between" style="margin-bottom:6px">
+          <span class="muted" style="font-size:11.5px;font-weight:650">${fmt(saved)} of ${fmt(g.target)}</span>
+          <span class="muted" style="font-size:11.5px;font-weight:650">${Math.round(pct)}%</span>
+        </div>
+        <div class="prog"><i style="width:${pct}%"></i></div>
+      </div>`;}).join("")
+      : `<div class="card flat muted" style="font-size:12.5px;text-align:center">No goals yet. Goals track savings deposited between two dates.</div>`}
+  </div>`;
+}
+
+function addGoalSheet(){
+  captureProfile();
+  formSheet({
+    title:"New Savings Goal",
+    fields:[
+      {id:"name", label:"Goal name", placeholder:"e.g. New phone"},
+      {id:"target", label:"Target amount (৳)", type:"number", inputmode:"decimal", placeholder:"0"},
+      {id:"start", label:"Start date", type:"date", value:todayStr()},
+      {id:"end", label:"End date", type:"date"}
+    ],
+    ok:"Create Goal",
+    onOk: v=>{
+      const target = num(v.target);
+      if(!v.name.trim()){ toast("Enter a goal name"); return false; }
+      if(!(target>0)){ toast("Enter a target amount"); return false; }
+      if(!v.start || !v.end || v.end < v.start){ toast("Choose a valid date range"); return false; }
+      DB.goals.push({id:uid(), name:v.name.trim(), target:round2(target), start:v.start, end:v.end});
+      save(); toast("Goal created");
+    }
+  });
+}
+
+function setPhoto(file){
+  const rd = new FileReader();
+  rd.onload = ()=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const S = 256, c = document.createElement("canvas");
+      c.width = c.height = S;
+      const side = Math.min(img.width, img.height);
+      c.getContext("2d").drawImage(img, (img.width-side)/2, (img.height-side)/2, side, side, 0, 0, S, S);
+      captureProfile();
+      DB.profile.photo = c.toDataURL("image/jpeg", .82);
+      save(); render();
+    };
+    img.onerror = ()=>toast("Could not read that image");
+    img.src = rd.result;
+  };
+  rd.readAsDataURL(file);
+}
+
+/* =========================================================
+   ACCOUNTS
+   ========================================================= */
+function viewAccounts(){
+  const {bal} = balances();
+  return `
+  <div class="appbar"><button class="icon-btn" data-act="back">${svg("back")}</button>
+    <div class="appbar-title">Accounts</div>
+    <button class="icon-btn" data-act="addAccount">${svg("plus")}</button></div>
+  <div class="page">
+    ${DB.accounts.map(a=>`
+      <div class="li" style="${a.archived?"opacity:.55":""}">
+        ${acctLogo(a,true)}
+        <div class="grow">
+          <div class="t">${esc(a.name)}</div>
+          <div class="s">${a.type==="cash"?"Cash":"Bank / Mobile banking"} · ${fmt(bal[a.id]||0)}${a.archived?" · Archived":""}</div>
+        </div>
+        <button class="icon-btn plain" data-act="renameAcct" data-id="${a.id}">${svg("edit",17)}</button>
+        <button class="btn ghost sm" data-act="archiveAcct" data-id="${a.id}" style="background:var(--card2)">${a.archived?"Restore":"Archive"}</button>
+      </div>`).join("")}
+    <div class="muted" style="font-size:11.5px;line-height:1.55;margin-top:6px">
+      Archived accounts are hidden when adding transactions. An account can be archived only when its balance is zero.</div>
+  </div>`;
+}
+
+/* =========================================================
+   EVENTS
+   ========================================================= */
+document.addEventListener("click", e=>{
+  const el = e.target.closest("[data-act]");
+  if(!el) return;
+  const a = el.dataset.act, ds = el.dataset;
+
+  switch(a){
+    case "noop": break;
+    case "nav":
+      if(cur().screen==="profile") captureProfile();
+      go(ds.screen, ds.id?{id:ds.id}:{}); break;
+    case "tab": goRoot(ds.tab); break;
+    case "openAdd": openAddSheet(); break;
+    case "addPick": sheet = null; sheetCb = null; go("form",{kind:ds.kind}); break;
+    case "toggleBank": {
+      bankOpen = !bankOpen;
+      const pn = $(".bank-panel"); if(pn) pn.classList.toggle("open", bankOpen);
+      const sp = el.querySelector("span"); if(sp) sp.style.transform = `rotate(${bankOpen?90:0}deg)`;
+      break; }
+    case "txdetail": go("txdetail",{id:ds.id}); break;
+    case "back": if(cur().screen==="profile") captureProfile(); goBack(); break;
+    case "editTx": go("form",{id:ds.id}); break;
+    case "deleteTx":
+      confirmSheet("Delete transaction?","Your balances will be updated.","Delete",()=>{
+        const list = DB.transactions.filter(t=>t.id!==ds.id);
+        const err = validateLedger(list);
+        if(err){ toast("Can't delete: "+err); return; }
+        DB.transactions = list; save(); toast("Transaction deleted"); goBack();
+      });
+      break;
+    case "saveForm": saveForm(ds.kind, ds.id||null); break;
+    case "toggleFilters": histShowFilters = !histShowFilters; render(); break;
+    case "histType": histFilter.type = ds.val; render(); break;
+    case "loanTab": loanTab = ds.val; render(); break;
+    case "newLoan": go("form",{kind:ds.kind}); break;
+    case "personAct": go("form",{kind:ds.kind, personId:ds.id}); break;
+    case "renamePerson": {
+      const p = DB.persons.find(x=>x.id===ds.id); if(!p) break;
+      formSheet({title:"Rename", fields:[{id:"name", label:"Name", value:p.name}], onOk:v=>{
+        if(!v.name.trim()){ toast("Enter a name"); return false; }
+        p.name = v.name.trim(); save(); toast("Renamed");
+      }});
+      break; }
+    case "deletePerson":
+      confirmSheet("Remove person?","They have no transactions, so nothing else changes.","Remove",()=>{
+        DB.persons = DB.persons.filter(p=>p.id!==ds.id); save(); goBack();
+      });
+      break;
+
+    /* lock / setup */
+    case "pin": pinKey(ds.k); break;
+    case "bioUnlock": bioUnlock(); break;
+    case "setupContinue":
+      collectSetupBalances(); setupStage = "pin"; pinMode = "set"; pinBuf = ""; pinFirst = ""; render(); break;
+    case "setupSkip":
+      setupBalances = {}; setupStage = "pin"; pinMode = "set"; pinBuf = ""; pinFirst = ""; render(); break;
+    case "setupBack":
+      setupStage = "welcome"; pinMode = "unlock"; pinBuf = ""; pinFirst = ""; render(); break;
+
+    /* sheets */
+    case "closeSheet": closeSheet(); break;
+    case "sheetOk": sheetOk(); break;
+
+    /* reports */
+    case "reportPeriod": repPeriod = ds.val; render(); break;
+    case "exportCSV": exportCSV(); break;
+    case "printReport": printReport(); break;
+
+    /* settings */
+    case "theme": DB.settings.theme = ds.val; save(); render(); break;
+    case "changePin": changePinSheet(); break;
+    case "toggleBio":
+      if(DB.settings.biometric){
+        DB.settings.biometric = false; DB.settings.bioId = null; save(); render(); toast("Fingerprint unlock turned off");
+      } else bioEnroll();
+      break;
+    case "openingBal": openingBalanceSheet(); break;
+    case "manageCats": manageList("cat"); break;
+    case "manageSrc": manageList("src"); break;
+    case "addCat": case "addSrc": {
+      const name = ($("#newitem")||{}).value; const n = (name||"").trim();
+      if(!n){ toast("Enter a name"); break; }
+      if(a==="addCat"){
+        if(DB.categories.some(c=>c.name.toLowerCase()===n.toLowerCase())){ toast("Already exists"); break; }
+        DB.categories.push({id:uid(), name:n}); save(); manageList("cat");
+      } else {
+        if(DB.sources.some(s=>s.toLowerCase()===n.toLowerCase())){ toast("Already exists"); break; }
+        DB.sources.push(n); save(); manageList("src");
+      }
+      break; }
+    case "delCat":
+      if(DB.transactions.some(t=>t.categoryId===ds.id)){ toast("Category is used by transactions"); break; }
+      DB.categories = DB.categories.filter(c=>c.id!==ds.id); save(); manageList("cat"); break;
+    case "delSrc":
+      DB.sources.splice(+ds.id,1); save(); manageList("src"); break;
+    case "exportBackup": exportBackup(); break;
+    case "importBackup": importBackup(); break;
+    case "resetAll": resetAll(); break;
+
+    /* profile */
+    case "saveProfile": captureProfile(); toast("Profile saved"); render(); break;
+    case "pickPhoto": captureProfile(); pickFile("image/*", setPhoto); break;
+    case "removePhoto": captureProfile(); DB.profile.photo = null; save(); render(); break;
+    case "addGoal": addGoalSheet(); break;
+    case "delGoal":
+      captureProfile();
+      confirmSheet("Delete goal?","Your savings and transactions are not affected.","Delete",()=>{
+        DB.goals = DB.goals.filter(g=>g.id!==ds.id); save();
+      });
+      break;
+
+    /* accounts */
+    case "addAccount":
+      formSheet({title:"New Account", fields:[
+        {id:"name", label:"Account name", placeholder:"e.g. City Bank"},
+        {id:"type", label:"Type", type:"select", value:"bank", options:[{v:"bank",l:"Bank / Mobile banking"},{v:"cash",l:"Cash"}]}
+      ], ok:"Add Account", onOk:v=>{
+        const n = v.name.trim();
+        if(!n){ toast("Enter a name"); return false; }
+        if(DB.accounts.some(x=>x.name.toLowerCase()===n.toLowerCase())){ toast("An account with that name exists"); return false; }
+        DB.accounts.push({id:uid(), name:n, type:v.type, logo:"other", archived:false});
+        save(); toast("Account added");
+      }});
+      break;
+    case "renameAcct": {
+      const ac = DB.accounts.find(x=>x.id===ds.id); if(!ac) break;
+      formSheet({title:"Rename Account", fields:[{id:"name", label:"Name", value:ac.name}], onOk:v=>{
+        if(!v.name.trim()){ toast("Enter a name"); return false; }
+        ac.name = v.name.trim(); save(); toast("Renamed");
+      }});
+      break; }
+    case "archiveAcct": {
+      const ac = DB.accounts.find(x=>x.id===ds.id); if(!ac) break;
+      if(!ac.archived && round2(balances().bal[ac.id]||0)!==0){ toast("Move the balance out before archiving"); break; }
+      ac.archived = !ac.archived; save(); render(); break; }
+  }
+});
+
+/* back button / gesture */
+window.addEventListener("popstate", ()=>{ back(); });
+
+/* hardware keyboard for PIN screens */
+document.addEventListener("keydown", e=>{
+  const onPin = locked || (!DB.settings.setupDone && setupStage==="pin");
+  if(!onPin) return;
+  if(/^\d$/.test(e.key)) pinKey(e.key);
+  else if(e.key==="Backspace") pinKey("del");
+});
+
+/* auto-lock */
+document.addEventListener("visibilitychange", ()=>{
+  if(document.hidden){ hiddenAt = Date.now(); return; }
+  if(DB.settings.pinHash && DB.settings.setupDone && !locked && hiddenAt){
+    const mins = (Date.now() - hiddenAt) / 60000;
+    if(mins >= DB.settings.autoLock){
+      locked = true; pinBuf = ""; pinMode = "unlock"; sheet = null; sheetCb = null; render();
+    }
+  }
+  hiddenAt = 0;
+});
+
+/* boot */
+history.replaceState({d:1}, "");
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,3783 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="theme-color" content="#2878B8">
+<title>FinMate — Personal Money Manager</title>
+<meta name="description" content="Personal Finance Manager with real-time cloud synchronization, Google authentication, guest mode, and responsive desktop and mobile design.">
+<meta property="og:title" content="FinMate">
+<meta property="og:description" content="Personal Finance Manager with real-time cloud synchronization, Google authentication, guest mode, and responsive desktop and mobile design.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ================= THEME TOKENS ================= */
+:root{
+  --bg:#FFFFFF; --bg-app:#F6F8FB; --text:#1B2536; --muted:#637387; --primary:#2878B8;
+  --primary-hover:#1F659D; --primary-soft:#E4EFF8; --card:#FFFFFF; --card2:#F1F5F9;
+  --green:#1F8456; --green-soft:rgba(31,132,86,.12);
+  --red:#D64545; --red-soft:rgba(214,69,69,.12);
+  --amber:#B7791F; --amber-soft:rgba(230,160,30,.15);
+  --border:#DCE5EE;
+  --shadow:0 1px 2px rgba(27,37,54,.04), 0 6px 18px rgba(27,37,54,.05);
+  --nav-bg:rgba(255,255,255,.94);
+  --vvh:100dvh;
+  --vv-bottom-inset:0px;
+}
+[data-theme="dark"]{
+  --bg:#0F151D; --bg-app:#0B1017; --text:#E8EEF6; --muted:#93A3B6; --primary:#4E9BD6;
+  --primary-hover:#65ACE2; --primary-soft:#1B2E40; --card:#161F2B; --card2:#1D2837;
+  --green:#4FBF8B; --green-soft:rgba(79,191,139,.14);
+  --red:#F06B6B; --red-soft:rgba(240,107,107,.14);
+  --amber:#E0A93C; --amber-soft:rgba(224,169,60,.16);
+  --border:#263242;
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 6px 18px rgba(0,0,0,.28);
+  --nav-bg:rgba(15,21,29,.94);
+}
+
+/* ================= BASE ================= */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{margin:0;padding:0;min-height:100%;background:var(--bg-app);overflow-x:clip}
+body{
+  margin:0;padding:0;min-height:100%;min-height:100dvh;
+  font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Bengali",Arial,sans-serif;
+  background:var(--bg-app);color:var(--text);font-size:14px;line-height:1.45;
+  -webkit-font-smoothing:antialiased;overscroll-behavior-y:none;overflow-x:clip;
+  transition:background .18s ease,color .18s ease;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--primary);outline-offset:2px;
+}
+input,select,textarea{
+  background:var(--bg);border:1px solid var(--border);border-radius:11px;
+  padding:11px 13px;width:100%;outline:none;font-size:15px;min-height:44px;
+  scroll-margin-top:76px;scroll-margin-bottom:24px;
+  transition:border-color .15s,box-shadow .15s;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+select{
+  appearance:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23637387' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");
+  background-repeat:no-repeat;background-position:right 12px center;padding-right:34px;
+}
+svg{display:block}
+.num{font-variant-numeric:tabular-nums;font-family:"JetBrains Mono","Plus Jakarta Sans",monospace}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+
+#app{
+  width:100%;min-height:100dvh;display:flex;flex-direction:column;
+  background:var(--bg-app);position:relative;
+}
+#view{
+  flex:1;padding-bottom:calc(84px + env(safe-area-inset-bottom));
+  min-width:0;
+}
+body.keyboard-open #view{
+  padding-bottom:20px !important;
+}
+body.keyboard-open #tabs{
+  display:none !important;
+}
+
+/* ================= APP BAR & TOP BAR ================= */
+.appbar{
+  position:sticky;top:0;z-index:40;background:var(--nav-bg);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));
+  min-height:56px;
+}
+.appbar-title{
+  font-size:16px;font-weight:700;letter-spacing:-.2px;
+  flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.appbar-left{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
+.appbar-right{display:flex;align-items:center;gap:8px;flex:none}
+
+.icon-btn{
+  width:40px;height:40px;min-width:40px;min-height:40px;
+  display:grid;place-items:center;border-radius:11px;
+  background:var(--card2);color:var(--text);border:1px solid var(--border);
+  flex:none;transition:transform .12s,background .15s;
+}
+.icon-btn:hover{background:var(--primary-soft);color:var(--primary)}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn.plain{background:transparent;border-color:transparent}
+.avatar{
+  width:38px;height:38px;border-radius:50%;background:var(--primary);color:#fff;
+  display:grid;place-items:center;font-weight:700;font-size:14px;flex:none;overflow:hidden;
+}
+.avatar img{width:100%;height:100%;object-fit:cover}
+
+/* Sync Indicator (Real telemetry only) */
+.sync-status{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 10px;
+  border-radius:9px;font-size:12px;font-weight:600;border:1px solid var(--border);
+  background:var(--card);color:var(--muted);white-space:nowrap;flex:none;
+}
+.sync-status.synced{color:var(--green);border-color:rgba(31,132,86,.28);background:var(--green-soft)}
+.sync-status.syncing{color:var(--primary);border-color:rgba(40,120,184,.28);background:var(--primary-soft)}
+.sync-status.offline{color:var(--amber);border-color:rgba(230,160,30,.3);background:var(--amber-soft)}
+.sync-status.error{color:var(--red);border-color:rgba(214,69,69,.3);background:var(--red-soft)}
+.sync-status.guest{color:var(--muted);background:var(--card2)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin 1s linear infinite}
+
+/* ================= LAYOUT ================= */
+.page{padding:14px 14px 28px;max-width:100%}
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:16px;box-shadow:var(--shadow);
+}
+.card.flat{background:var(--card2);box-shadow:none}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 2px 10px}
+.section-head h3{margin:0;font-size:14.5px;font-weight:700;letter-spacing:-.15px}
+.link{color:var(--primary);font-size:13px;font-weight:600;white-space:nowrap}
+.link:hover{text-decoration:underline}
+.muted{color:var(--muted)}
+.hidden{display:none !important}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.grow{flex:1;min-width:0}
+.divider{height:1px;background:var(--border);margin:12px 0}
+
+/* ================= BALANCE HERO ================= */
+.hero{
+  background:linear-gradient(155deg,#2878B8,#195282);border-radius:20px;
+  padding:20px;color:#fff;box-shadow:0 10px 26px rgba(40,120,184,.22);
+}
+[data-theme="dark"] .hero{
+  background:linear-gradient(155deg,#1D5B8E,#133657);
+  box-shadow:0 10px 26px rgba(0,0,0,.38);
+}
+.hero .lbl{font-size:12px;opacity:.86;font-weight:600}
+.hero .bal{font-size:28px;font-weight:800;letter-spacing:-.6px;margin-top:4px;font-variant-numeric:tabular-nums}
+.hero-sub{display:flex;gap:10px;margin-top:16px}
+.hero-sub > div,.hero-sub > button{
+  flex:1;background:rgba(255,255,255,.14);border-radius:13px;padding:11px 12px;
+  text-align:left;color:#fff;transition:background .15s;min-height:44px;
+}
+.hero-sub > button:hover{background:rgba(255,255,255,.22)}
+.hero-sub .k{font-size:11.5px;opacity:.88;font-weight:600}
+.hero-sub .v{font-size:16px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+
+/* bank panel */
+.bank-panel{overflow:hidden;max-height:0;transition:max-height .32s cubic-bezier(.4,0,.2,1)}
+.bank-panel.open{max-height:680px}
+.bank-row{display:flex;align-items:center;gap:10px;padding:9px 0}
+.bank-row + .bank-row{border-top:1px solid rgba(255,255,255,.18)}
+.acct-logo{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  font-weight:800;font-size:12px;color:#fff;flex:none;letter-spacing:.2px;
+}
+.acct-logo.lg{width:42px;height:42px;border-radius:12px;font-size:14px}
+
+/* ================= LISTS & TABLES ================= */
+.tx{
+  display:flex;align-items:center;gap:12px;padding:11px 6px;border-radius:10px;
+  width:100%;text-align:left;transition:background .14s;
+}
+.tx:hover{background:var(--card2)}
+.tx + .tx{border-top:1px solid var(--border);border-top-left-radius:0;border-top-right-radius:0}
+.tx-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
+.tx-ic svg{width:18px;height:18px;stroke-width:1.9}
+.tx-title{font-size:13.5px;font-weight:600;letter-spacing:-.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.tx-amt{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;flex:none;letter-spacing:-.2px}
+.amt-in{color:var(--green)}
+.amt-out{color:var(--red)}
+.amt-neutral{color:var(--text)}
+
+.li{
+  display:flex;align-items:center;gap:12px;padding:13px 14px;background:var(--card);
+  border:1px solid var(--border);border-radius:14px;margin-bottom:9px;width:100%;text-align:left;
+  min-height:56px;transition:transform .12s,background .14s;
+}
+.li:hover{background:var(--card2)}
+.li:active{transform:scale(.99)}
+.li .t{font-size:14px;font-weight:600}
+.li .s{font-size:12px;color:var(--muted);margin-top:2px}
+
+.tx-table-wrap{display:none}
+.tx-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.tx-table th{
+  text-align:left;font-size:11.5px;font-weight:700;color:var(--muted);
+  padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap;
+}
+.tx-table th.r,.tx-table td.r{text-align:right}
+.tx-table td{padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.tx-table tbody tr{cursor:pointer;transition:background .12s}
+.tx-table tbody tr:hover{background:var(--card2)}
+.tx-table tbody tr:last-child td{border-bottom:none}
+
+/* ================= CHIPS / SEGMENTS ================= */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chip{
+  padding:9px 14px;min-height:40px;border-radius:10px;background:var(--card);border:1px solid var(--border);
+  font-size:12.5px;font-weight:600;white-space:nowrap;flex:none;color:var(--muted);transition:.15s;
+}
+.chip.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.seg{display:flex;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:4px;gap:4px}
+.seg-btn{
+  flex:1;padding:10px;min-height:40px;border-radius:9px;font-size:13px;font-weight:600;
+  color:var(--muted);transition:.15s;white-space:nowrap;
+}
+.seg-btn.active{background:var(--card);color:var(--primary);box-shadow:var(--shadow)}
+
+/* ================= FORM ================= */
+.field{margin-bottom:14px}
+.field > label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.amount-input{
+  font-size:24px;font-weight:750;padding:14px 16px;text-align:center;
+  letter-spacing:-.5px;font-variant-numeric:tabular-nums;
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{
+  width:100%;padding:12px 18px;min-height:46px;border-radius:12px;font-size:14px;font-weight:650;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  text-align:center;transition:transform .12s,opacity .15s,background .15s;white-space:nowrap;
+}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-hover)}
+.btn.danger{background:var(--red);color:#fff}
+.btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--border)}
+.btn.ghost:hover{background:var(--card2)}
+.btn.sm{padding:8px 14px;min-height:38px;font-size:13px;width:auto;border-radius:10px}
+
+/* ================= TABBAR / SIDEBAR ================= */
+#tabs{
+  position:fixed;bottom:0;left:0;right:0;width:100%;
+  display:flex;background:var(--nav-bg);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--border);z-index:60;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:8px 4px;min-height:58px;color:var(--muted);font-size:11px;font-weight:600;
+  transition:color .15s,background .15s;white-space:nowrap;
+}
+.tab svg{width:21px;height:21px;stroke-width:1.85;flex:none}
+.tab.active{color:var(--primary)}
+.tab.add{justify-content:center}
+.tab.add .fab{
+  width:42px;height:42px;border-radius:13px;background:var(--primary);color:#fff;
+  display:grid;place-items:center;box-shadow:0 4px 12px rgba(40,120,184,.35);margin-top:-10px;
+}
+.tab.add .fab svg{width:22px;height:22px;stroke-width:2.4}
+.sidebar-brand{display:none}
+
+/* ================= OVERLAY / SHEET ================= */
+.overlay{
+  position:fixed;inset:0;background:rgba(15,21,29,.52);z-index:70;
+  animation:fade .18s ease;
+}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{
+  position:fixed;left:50%;transform:translateX(-50%);
+  bottom:var(--vv-bottom-inset, 0px);width:100%;max-width:520px;
+  background:var(--card);border-radius:22px 22px 0 0;z-index:71;
+  padding:8px 16px 24px;padding-bottom:calc(24px + env(safe-area-inset-bottom));
+  animation:slideUp .22s cubic-bezier(.2,.8,.3,1);
+  max-height:calc(var(--vvh, 100dvh) - 16px);overflow-y:auto;
+  overscroll-behavior:contain;box-shadow:0 -10px 30px rgba(0,0,0,.18);
+}
+body.keyboard-open .sheet{
+  padding-bottom:16px;
+}
+@keyframes slideUp{from{transform:translate(-50%,100%)}to{transform:translate(-50%,0)}}
+.handle{width:40px;height:4px;border-radius:2px;background:var(--border);margin:8px auto 14px}
+.sheet h3{margin:0 0 14px;font-size:16.5px;font-weight:700}
+
+/* ================= PROGRESS / CHARTS ================= */
+.prog{height:9px;border-radius:100px;background:var(--card2);overflow:hidden;border:1px solid var(--border)}
+.prog > i{display:block;height:100%;border-radius:100px;background:linear-gradient(90deg,var(--primary),#4FA3DD);transition:width .4s ease}
+.bars{display:flex;align-items:flex-end;gap:14px;height:150px;padding:8px 4px 0}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:6px;min-width:0}
+.bar-wrap{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.bar{width:70%;max-width:54px;border-radius:8px 8px 4px 4px;transition:height .4s ease;min-height:3px}
+.bar-lbl{font-size:11px;color:var(--muted);font-weight:600;text-align:center}
+.legend{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:12px}
+.legend span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:600}
+.legend i{width:10px;height:10px;border-radius:3px;flex:none}
+
+/* ================= LOCK / SETUP ================= */
+.center-screen{
+  min-height:100dvh;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:28px 20px;text-align:center;max-width:480px;margin:0 auto;
+}
+.pin-dots{display:flex;gap:16px;justify-content:center;margin:24px 0 6px}
+.pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--border);transition:.18s}
+.pin-dot.filled{background:var(--primary);border-color:var(--primary);transform:scale(1.1)}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:290px;margin-top:24px}
+.key{
+  height:58px;border-radius:16px;background:var(--card);border:1px solid var(--border);
+  font-size:21px;font-weight:600;display:grid;place-items:center;transition:transform .1s,background .12s;
+}
+.key:active{transform:scale(.94);background:var(--border)}
+.key.blank{background:transparent;border-color:transparent;pointer-events:none}
+.brand-mark{
+  width:56px;height:56px;border-radius:16px;background:var(--primary);
+  display:grid;place-items:center;color:#fff;margin-bottom:14px;
+  box-shadow:0 8px 22px rgba(40,120,184,.3);
+}
+
+/* ================= MISC ================= */
+.empty{text-align:center;padding:34px 20px;color:var(--muted)}
+.empty svg{width:36px;height:36px;stroke-width:1.4;margin:0 auto 10px;opacity:.55}
+.empty .t{font-size:14.5px;font-weight:700;color:var(--text);margin-bottom:4px}
+.empty .s{font-size:13px;line-height:1.5}
+#toast{
+  position:fixed;bottom:92px;left:50%;transform:translate(-50%,14px);
+  background:#1B2536;color:#fff;padding:11px 18px;border-radius:11px;font-size:13px;
+  font-weight:600;z-index:200;opacity:0;pointer-events:none;transition:.22s;
+  max-width:88vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.28);
+}
+[data-theme="dark"] #toast{background:#EDF3FA;color:#0F151D}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+body.keyboard-open #toast{bottom:calc(var(--vv-bottom-inset, 0px) + 16px)}
+
+.status-txt{font-size:11.5px;font-weight:700}
+.status-txt.pending{color:var(--red)}
+.status-txt.partial{color:var(--amber)}
+.status-txt.paid{color:var(--green)}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card2);border-radius:12px;padding:12px 13px}
+.stat .k{font-size:11.5px;color:var(--muted);font-weight:600}
+.stat .v{font-size:15.5px;font-weight:750;margin-top:3px;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+
+.google-btn{
+  background:#FFFFFF;color:#1F2937;border:1px solid #D1D9E4;
+  box-shadow:0 1px 2px rgba(0,0,0,.06);
+}
+[data-theme="dark"] .google-btn{background:#1D2837;color:#F3F4F6;border-color:#334155}
+.google-btn:hover{background:#F8FAFC}
+[data-theme="dark"] .google-btn:hover{background:#253346}
+
+.conflict-box{
+  border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;
+  background:var(--card2);
+}
+.conflict-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.conflict-col{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:9px;font-size:12px}
+
+#print-area{display:none}
+@media print{
+  body{background:#fff}
+  body > *:not(#print-area){display:none !important}
+  #print-area{display:block !important;padding:0;color:#111;font-size:11px}
+  #print-area h1{font-size:19px;margin:0 0 4px}
+  #print-area table{width:100%;border-collapse:collapse;margin-top:12px}
+  #print-area th,#print-area td{border:1px solid #ccd;padding:5px 6px;text-align:left;font-size:10px}
+  #print-area th{background:#eef3f8;font-weight:700}
+  #print-area .ph{margin-bottom:10px;color:#555}
+}
+
+/* ================= RESPONSIVE / TABLET & DESKTOP ================= */
+[data-act]{cursor:pointer}
+.desk-only{display:none !important}
+.mob-only{display:flex}
+.cols{display:block}
+.kpi-strip{display:none}
+
+@media (max-width:899px){
+  #tabs.sub{display:none}
+}
+
+@media (min-width:768px) and (max-width:899px){
+  .page{padding:18px 22px 32px;max-width:920px;margin:0 auto}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+}
+
+@media (min-width:900px){
+  .desk-only{display:flex !important}
+  .mob-only{display:none !important}
+  #app{max-width:none;margin:0}
+  body.has-nav #app{padding-left:248px}
+  #view{padding-bottom:36px}
+  .appbar{padding:12px 28px;min-height:64px}
+  .appbar-title{text-align:left;font-size:18px}
+  .page{padding:22px 28px 40px;max-width:1320px;margin:0 auto}
+  .cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+  .kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+  .hero{padding:24px}
+  .hero .bal{font-size:34px}
+  .bars{height:200px}
+  .card{padding:20px}
+  .tx-table-wrap{display:block}
+  .tx-mobile-list{display:none}
+
+  #tabs{
+    left:0;top:0;bottom:0;right:auto;transform:none;width:248px;max-width:none;
+    flex-direction:column;border-top:none;border-right:1px solid var(--border);
+    padding:18px 14px;gap:4px;align-items:stretch;justify-content:flex-start;
+    background:var(--card);
+  }
+  .sidebar-brand{
+    display:flex;align-items:center;gap:10px;padding:6px 10px 18px;
+    border-bottom:1px solid var(--border);margin-bottom:14px;
+  }
+  .sidebar-logo{
+    width:34px;height:34px;border-radius:10px;background:var(--primary);color:#fff;
+    display:grid;place-items:center;flex:none;
+  }
+  .sidebar-name{font-size:19px;font-weight:800;letter-spacing:-.4px;color:var(--text)}
+  .tab{
+    flex:none;flex-direction:row;gap:12px;padding:11px 13px;border-radius:11px;
+    font-size:14px;justify-content:flex-start;align-items:center;min-height:44px;
+  }
+  .tab:hover{background:var(--card2);color:var(--text)}
+  .tab.active{background:var(--primary-soft);color:var(--primary)}
+  .tab svg{width:19px;height:19px}
+  .tab.add{
+    order:0;background:var(--primary);color:#fff;margin-bottom:12px;
+    justify-content:center;font-weight:700;
+  }
+  .tab.add:hover{background:var(--primary-hover);color:#fff}
+  .tab.add .fab{width:auto;height:auto;background:none;box-shadow:none;margin:0;border-radius:0}
+  .tab.add .fab svg{width:18px;height:18px}
+
+  .sheet{
+    top:50%;bottom:auto;transform:translate(-50%,-50%);border-radius:20px;max-width:480px;
+    max-height:86dvh;padding:14px 20px 24px;animation:pop .18s ease;
+  }
+  @keyframes pop{from{opacity:0;transform:translate(-50%,-48%)}to{opacity:1;transform:translate(-50%,-50%)}}
+  #toast{bottom:28px}
+}
+</style>
+</head>
+<body>
+<div id="app"><main id="view"></main></div>
+<div id="print-area"></div>
+
+<!-- =========================================================
+     CORE PURE ENGINE & DATA MODEL (Unit-tested independently)
+     ========================================================= -->
+<script id="finmate-core">
+"use strict";
+
+const APP_VERSION = "2.0.0";
+const STORE_KEY = "finmate.db.v1";
+
+const LOGOS = {
+  cash:   {bg:"#25845A", txt:"৳"},
+  bkash:  {bg:"#E2136E", txt:"bK"},
+  nagad:  {bg:"#EE7623", txt:"N"},
+  rocket: {bg:"#8C3494", txt:"R"},
+  dbbl:   {bg:"#0F4C8A", txt:"DB"},
+  other:  {bg:"#6B7A8D", txt:"৳"}
+};
+
+const TX_LABEL = {
+  opening:"Opening Balance", add:"Add Money", expense:"Expense",
+  borrow:"Borrowed", lend:"Lent", borrow_repay:"Borrow Repayment",
+  lend_repay:"Lent Repayment", savings_deposit:"Savings Deposit",
+  savings_withdraw:"Savings Withdrawal", adjustment:"Adjustment"
+};
+
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+function esc(s){ return String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function clamp(n,a,b){ return Math.min(b,Math.max(a,n)); }
+function num(v){ const n = parseFloat(String(v).replace(/[^\d.\-]/g,"")); return isFinite(n)?n:0; }
+function round2(n){ return Math.round((+n||0)*100)/100; }
+
+function todayStr(){
+  const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function nowTime(){
+  const d=new Date();
+  return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+}
+function fmt(n){
+  const v = round2(n);
+  const s = Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:0,maximumFractionDigits:2});
+  return (v<0?"-":"")+"৳"+s;
+}
+function fmtDate(d){
+  if(!d) return "";
+  const dt = new Date(d+"T00:00:00");
+  if(isNaN(dt)) return d;
+  return dt.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
+}
+function fmtDateShort(d){
+  const dt = new Date(d+"T00:00:00");
+  if(isNaN(dt)) return d;
+  const t = todayStr();
+  if(d===t) return "Today";
+  const y = new Date(); y.setDate(y.getDate()-1);
+  const ys = `${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,"0")}-${String(y.getDate()).padStart(2,"0")}`;
+  if(d===ys) return "Yesterday";
+  return dt.toLocaleDateString("en-GB",{day:"2-digit",month:"short"});
+}
+function fmtTime(t){
+  if(!t) return "";
+  const [h,m]=t.split(":").map(Number);
+  const ap = h<12?"AM":"PM"; const hh = h%12||12;
+  return `${hh}:${String(m||0).padStart(2,"0")} ${ap}`;
+}
+
+function defaultDB(){
+  return {
+    v:1,
+    settings:{
+      theme:"system", pinHash:null, pinSalt:null,
+      biometric:false, bioId:null, autoLock:2, setupDone:false
+    },
+    profile:{ name:"", mobile:"", photo:null, motivation:"", rules:"" },
+    accounts:[
+      {id:"cash",   name:"Cash",           type:"cash", logo:"cash",   archived:false},
+      {id:"bkash",  name:"bKash",          type:"bank", logo:"bkash",  archived:false},
+      {id:"nagad",  name:"Nagad",          type:"bank", logo:"nagad",  archived:false},
+      {id:"rocket", name:"Rocket",         type:"bank", logo:"rocket", archived:false},
+      {id:"dbbl",   name:"DBBL",           type:"bank", logo:"dbbl",   archived:false},
+      {id:"other",  name:"Other Accounts", type:"bank", logo:"other",  archived:false}
+    ],
+    categories:[
+      {id:"food",      name:"Food"},
+      {id:"transport", name:"Transport"},
+      {id:"medicine",  name:"Medicine"},
+      {id:"personal",  name:"Personal"},
+      {id:"othercat",  name:"Other"}
+    ],
+    sources:["Family Allowance","Pocket Money","Salary","Gift","Other"],
+    persons:[],
+    transactions:[],
+    goals:[],
+    _meta:{ ownerUid:null, authChoiceDone:false, lastSyncedAt:0 }
+  };
+}
+
+function migrateDB(d){
+  const def = defaultDB();
+  const out = Object.assign({}, def, d||{});
+  out.settings     = Object.assign({}, def.settings, (d&&d.settings)||{});
+  out.profile      = Object.assign({}, def.profile,  (d&&d.profile)||{});
+  out.accounts     = Array.isArray(d&&d.accounts) && d.accounts.length ? d.accounts : def.accounts;
+  out.categories   = Array.isArray(d&&d.categories) && d.categories.length ? d.categories : def.categories;
+  out.sources      = Array.isArray(d&&d.sources) && d.sources.length ? d.sources : def.sources;
+  out.persons      = Array.isArray(d&&d.persons) ? d.persons : [];
+  out.transactions = Array.isArray(d&&d.transactions) ? d.transactions : [];
+  out.goals        = Array.isArray(d&&d.goals) ? d.goals : [];
+  out._meta        = Object.assign({}, def._meta, (d&&d._meta)||{});
+  return out;
+}
+
+function effects(t){
+  const a = +t.amount || 0;
+  const out = { accounts:[], savings:0 };
+  switch(t.type){
+    case "opening":          out.accounts.push({id:t.accountId, delta:+a}); break;
+    case "add":              out.accounts.push({id:t.accountId, delta:+a}); break;
+    case "expense":          out.accounts.push({id:t.accountId, delta:-a}); break;
+    case "borrow":           out.accounts.push({id:t.accountId, delta:+a}); break;
+    case "lend":             out.accounts.push({id:t.accountId, delta:-a}); break;
+    case "borrow_repay":     out.accounts.push({id:t.accountId, delta:-a}); break;
+    case "lend_repay":       out.accounts.push({id:t.accountId, delta:+a}); break;
+    case "savings_deposit":  out.accounts.push({id:t.accountId, delta:-a}); out.savings += a; break;
+    case "savings_withdraw": out.accounts.push({id:t.accountId, delta:+a}); out.savings -= a; break;
+    case "adjustment":       out.accounts.push({id:t.accountId, delta:+a}); break;
+  }
+  return out;
+}
+
+function computeBalances(db){
+  const bal = {};
+  (db.accounts||[]).forEach(a=>{ bal[a.id]=0; });
+  let savings = 0;
+  for(const t of (db.transactions||[])){
+    const e = effects(t);
+    for(const x of e.accounts){
+      if(bal[x.id]===undefined) bal[x.id]=0;
+      bal[x.id] += x.delta;
+    }
+    savings += e.savings;
+  }
+  return {bal, savings:round2(savings)};
+}
+
+function computePersonOutstanding(db, personId){
+  let payable=0, receivable=0;
+  for(const t of (db.transactions||[])){
+    if(t.personId !== personId) continue;
+    if(t.type==="borrow")       payable    += t.amount;
+    if(t.type==="borrow_repay") payable    -= t.amount;
+    if(t.type==="lend")         receivable += t.amount;
+    if(t.type==="lend_repay")   receivable -= t.amount;
+  }
+  return { payable: Math.max(0,round2(payable)), receivable: Math.max(0,round2(receivable)) };
+}
+
+function computeTotalPayable(db){
+  let p=0;
+  for(const t of (db.transactions||[])){
+    if(t.type==="borrow") p+=t.amount;
+    if(t.type==="borrow_repay") p-=t.amount;
+  }
+  return Math.max(0,round2(p));
+}
+
+function computeTotalReceivable(db){
+  let p=0;
+  for(const t of (db.transactions||[])){
+    if(t.type==="lend") p+=t.amount;
+    if(t.type==="lend_repay") p-=t.amount;
+  }
+  return Math.max(0,round2(p));
+}
+
+function computeSummary(db){
+  const {bal, savings} = computeBalances(db);
+  let cash=0, bank=0;
+  (db.accounts||[]).forEach(a=>{
+    if(a.type==="cash") cash += bal[a.id]||0;
+    else bank += bal[a.id]||0;
+  });
+  return {
+    bal, savings:round2(savings), cash:round2(cash), bank:round2(bank), total:round2(cash + bank),
+    payable: computeTotalPayable(db),
+    receivable: computeTotalReceivable(db)
+  };
+}
+
+function computeGoalSaved(db, g){
+  let s=0;
+  for(const t of (db.transactions||[])){
+    if(t.date < g.start || t.date > g.end) continue;
+    if(t.type==="savings_deposit") s += t.amount;
+    if(t.type==="savings_withdraw") s -= t.amount;
+  }
+  return Math.max(0, round2(s));
+}
+
+function validateLedgerFor(db, list){
+  const bal = {}, per = {}; let sav = 0;
+  const acctName = id => {
+    const a = (db.accounts||[]).find(x=>x.id===id);
+    return a ? a.name : id;
+  };
+  for(const t of list){
+    const e = effects(t);
+    e.accounts.forEach(x=>{ bal[x.id] = (bal[x.id]||0) + x.delta; });
+    sav += e.savings;
+    if(t.personId){
+      const p = per[t.personId] = per[t.personId] || {pay:0, rec:0};
+      if(t.type==="borrow")       p.pay += t.amount;
+      if(t.type==="borrow_repay") p.pay -= t.amount;
+      if(t.type==="lend")         p.rec += t.amount;
+      if(t.type==="lend_repay")   p.rec -= t.amount;
+    }
+  }
+  for(const id in bal) if(round2(bal[id])<0) return `${acctName(id)} balance would go below zero`;
+  if(round2(sav)<0) return "Savings would go below zero";
+  for(const id in per){
+    const nm = ((db.persons||[]).find(x=>x.id===id)||{}).name || "this person";
+    if(round2(per[id].pay)<0) return `Repayment is more than you owe ${nm}`;
+    if(round2(per[id].rec)<0) return `Repayment is more than ${nm} owes you`;
+  }
+  return null;
+}
+
+function txSignature(t){
+  return [
+    t.type||"", round2(t.amount), t.accountId||"", t.date||"", t.time||"00:00",
+    t.categoryId||"", t.source||"", t.personId||"", (t.note||"").trim()
+  ].join("|");
+}
+
+function hasGuestFinancialData(db){
+  if(!db) return false;
+  if((db.transactions||[]).length > 0) return true;
+  if((db.goals||[]).length > 0) return true;
+  if((db.persons||[]).length > 0) return true;
+  if((db.profile&&((db.profile.name||"").trim() || (db.profile.mobile||"").trim() || (db.profile.motivation||"").trim() || (db.profile.rules||"").trim()))) return true;
+  return false;
+}
+
+function txCoreEqual(a, b){
+  return a.type===b.type && round2(a.amount)===round2(b.amount) && a.accountId===b.accountId
+    && a.date===b.date && (a.time||"00:00")===(b.time||"00:00")
+    && (a.note||"")===(b.note||"") && (a.categoryId||"")===(b.categoryId||"")
+    && (a.source||"")===(b.source||"") && (a.personId||"")===(b.personId||"");
+}
+
+function analyzeMigrationMerge(localDB, cloudDB){
+  const conflicts = [];
+  const mergedAccounts = [...(cloudDB.accounts||[])];
+  const mergedCategories = [...(cloudDB.categories||[])];
+  const mergedPersons = [...(cloudDB.persons||[])];
+  const mergedGoals = [...(cloudDB.goals||[])];
+  const mergedTransactions = [...(cloudDB.transactions||[])];
+  const sourcesSet = new Set([...(cloudDB.sources||[]), ...(localDB.sources||[])]);
+
+  const toUpload = {
+    accounts: [], categories: [], persons: [], goals: [], transactions: []
+  };
+
+  // Accounts
+  for(const la of (localDB.accounts||[])){
+    const ca = mergedAccounts.find(x=>x.id===la.id);
+    if(!ca){
+      mergedAccounts.push(la);
+      toUpload.accounts.push(la);
+    } else if(ca.name !== la.name || ca.type !== la.type || !!ca.archived !== !!la.archived){
+      conflicts.push({
+        kind:"account", id:la.id, label:`Account: ${la.name}`,
+        local:la, cloud:ca,
+        localSummary:`${la.name} (${la.type}${la.archived?", archived":""})`,
+        cloudSummary:`${ca.name} (${ca.type}${ca.archived?", archived":""})`
+      });
+    }
+  }
+
+  // Categories
+  for(const lc of (localDB.categories||[])){
+    const cc = mergedCategories.find(x=>x.id===lc.id);
+    if(!cc){
+      const byName = mergedCategories.find(x=>x.name.toLowerCase()===lc.name.toLowerCase());
+      if(!byName){
+        mergedCategories.push(lc);
+        toUpload.categories.push(lc);
+      }
+    } else if(cc.name !== lc.name){
+      conflicts.push({
+        kind:"category", id:lc.id, label:`Category: ${lc.name}`,
+        local:lc, cloud:cc, localSummary:lc.name, cloudSummary:cc.name
+      });
+    }
+  }
+
+  // Persons
+  for(const lp of (localDB.persons||[])){
+    const cp = mergedPersons.find(x=>x.id===lp.id);
+    if(!cp){
+      mergedPersons.push(lp);
+      toUpload.persons.push(lp);
+    } else if(cp.name !== lp.name){
+      conflicts.push({
+        kind:"person", id:lp.id, label:`Person: ${lp.name}`,
+        local:lp, cloud:cp, localSummary:lp.name, cloudSummary:cp.name
+      });
+    }
+  }
+
+  // Goals
+  for(const lg of (localDB.goals||[])){
+    const cg = mergedGoals.find(x=>x.id===lg.id);
+    if(!cg){
+      mergedGoals.push(lg);
+      toUpload.goals.push(lg);
+    } else if(cg.name!==lg.name || round2(cg.target)!==round2(lg.target) || cg.start!==lg.start || cg.end!==lg.end){
+      conflicts.push({
+        kind:"goal", id:lg.id, label:`Goal: ${lg.name}`,
+        local:lg, cloud:cg,
+        localSummary:`${lg.name} · ${fmt(lg.target)} (${lg.start} → ${lg.end})`,
+        cloudSummary:`${cg.name} · ${fmt(cg.target)} (${cg.start} → ${cg.end})`
+      });
+    }
+  }
+
+  // Transactions (deduplicate by ID and content signature)
+  const cloudSigSet = new Set((cloudDB.transactions||[]).map(txSignature));
+  for(const lt of (localDB.transactions||[])){
+    const ct = mergedTransactions.find(x=>x.id===lt.id);
+    if(ct){
+      if(!txCoreEqual(lt, ct)){
+        conflicts.push({
+          kind:"transaction", id:lt.id, label:`${TX_LABEL[lt.type]||lt.type} (${lt.date})`,
+          local:lt, cloud:ct,
+          localSummary:`${fmt(lt.amount)} · ${lt.date} ${lt.note||""}`.trim(),
+          cloudSummary:`${fmt(ct.amount)} · ${ct.date} ${ct.note||""}`.trim()
+        });
+      }
+      continue;
+    }
+    const sig = txSignature(lt);
+    if(cloudSigSet.has(sig)){
+      continue; // exact duplicate content -> safely skip
+    }
+    cloudSigSet.add(sig);
+    mergedTransactions.push(lt);
+    toUpload.transactions.push(lt);
+  }
+
+  // Profile conflicts (only if both non-empty and different)
+  const lp = localDB.profile || {};
+  const cp = cloudDB.profile || {};
+  if(lp.name && cp.name && lp.name !== cp.name){
+    conflicts.push({
+      kind:"profile_name", id:"profile_name", label:"Profile Name",
+      local:lp.name, cloud:cp.name, localSummary:lp.name, cloudSummary:cp.name
+    });
+  }
+
+  return {
+    conflicts,
+    toUpload,
+    merged:{
+      accounts:mergedAccounts,
+      categories:mergedCategories,
+      persons:mergedPersons,
+      goals:mergedGoals,
+      transactions:mergedTransactions,
+      sources:[...sourcesSet].slice(0,40),
+      profile:{
+        name: cp.name || lp.name || "",
+        mobile: cp.mobile || lp.mobile || "",
+        photo: cp.photo || lp.photo || null,
+        motivation: cp.motivation || lp.motivation || "",
+        rules: cp.rules || lp.rules || ""
+      }
+    }
+  };
+}
+
+function applyConflictDecisions(plan, decisions){
+  // decisions: { [conflictKey]: 'local' | 'cloud' | 'both' }
+  const out = JSON.parse(JSON.stringify(plan.merged));
+  const uploads = JSON.parse(JSON.stringify(plan.toUpload));
+
+  for(const c of plan.conflicts){
+    const key = `${c.kind}:${c.id}`;
+    const choice = decisions[key] || "cloud";
+    if(choice === "cloud") continue;
+
+    if(c.kind === "transaction"){
+      if(choice === "local"){
+        out.transactions = out.transactions.map(t=>t.id===c.id ? c.local : t);
+        uploads.transactions.push(c.local);
+      } else if(choice === "both"){
+        const cloned = Object.assign({}, c.local, { id: uid(), createdAt: (c.local.createdAt||Date.now())+1 });
+        out.transactions.push(cloned);
+        uploads.transactions.push(cloned);
+      }
+    } else if(c.kind === "account"){
+      out.accounts = out.accounts.map(a=>a.id===c.id ? c.local : a);
+      uploads.accounts.push(c.local);
+    } else if(c.kind === "category"){
+      out.categories = out.categories.map(x=>x.id===c.id ? c.local : x);
+      uploads.categories.push(c.local);
+    } else if(c.kind === "person"){
+      out.persons = out.persons.map(p=>p.id===c.id ? c.local : p);
+      uploads.persons.push(c.local);
+    } else if(c.kind === "goal"){
+      out.goals = out.goals.map(g=>g.id===c.id ? c.local : g);
+      uploads.goals.push(c.local);
+    } else if(c.kind === "profile_name"){
+      out.profile.name = c.local;
+    }
+  }
+  return { merged: out, uploads };
+}
+</script>
+
+<!-- =========================================================
+     APPLICATION + FIREBASE + RESPONSIVE UI + VIEWPORT FIX
+     ========================================================= -->
+<script type="module">
+"use strict";
+
+/* ---------------- DOM & Toast ---------------- */
+const $  = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+
+let toastTimer;
+function toast(msg){
+  let t = $("#toast");
+  if(!t){ t=document.createElement("div"); t.id="toast"; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"),2600);
+}
+
+/* ---------------- Icons ---------------- */
+const ICONS = {
+  home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.6V21h13V9.6"/>',
+  history:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.2 1.9"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  loans:'<path d="M4 7h13l-3-3"/><path d="M20 17H7l3 3"/>',
+  reports:'<path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/>',
+  settings:'<circle cx="12" cy="12" r="3.2"/><path d="M19.1 14.6a1.5 1.5 0 0 0 .3 1.7l.1.1a1.9 1.9 0 1 1-2.7 2.7l-.1-.1a1.5 1.5 0 0 0-2.5 1.1v.2a1.9 1.9 0 1 1-3.8 0v-.1a1.5 1.5 0 0 0-2.6-1.1l-.1.1a1.9 1.9 0 1 1-2.7-2.7l.1-.1a1.5 1.5 0 0 0-1.1-2.5H3.8a1.9 1.9 0 1 1 0-3.8h.2a1.5 1.5 0 0 0 1.1-2.6l-.1-.1a1.9 1.9 0 1 1 2.7-2.7l.1.1a1.5 1.5 0 0 0 2.5-1.1V3.8a1.9 1.9 0 1 1 3.8 0v.2a1.5 1.5 0 0 0 2.6 1.1l.1-.1a1.9 1.9 0 1 1 2.7 2.7l-.1.1a1.5 1.5 0 0 0 1.1 2.5h.2a1.9 1.9 0 1 1 0 3.8h-.2a1.5 1.5 0 0 0-1.4 1z"/>',
+  back:'<path d="M15 19l-7-7 7-7"/>',
+  chevron:'<path d="M9 5l7 7-7 7"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16.7 16.7"/>',
+  close:'<path d="M6 6l12 12M18 6L6 18"/>',
+  trash:'<path d="M3 6h18M8 6V4h8v2M6.5 6l1 14h9l1-14"/>',
+  edit:'<path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M14 6l4 4"/>',
+  wallet:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18"/><circle cx="17" cy="14.8" r="1.1"/>',
+  bank:'<path d="M3 10l9-6 9 6"/><path d="M5.5 10v8M18.5 10v8M9.5 10v8M14.5 10v8M3 21h18"/>',
+  savings:'<path d="M12 3v3.5"/><path d="M8.2 6.5h7.6a5 5 0 0 1 5 5v2.6a5 5 0 0 1-5 5H8.2a5 5 0 0 1-5-5v-2.6a5 5 0 0 1 5-5z"/><circle cx="9" cy="12.6" r="1"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.2 8-6.2s8 2.2 8 6.2"/>',
+  check:'<path d="M4 12.5l5 5L20 6.5"/>',
+  fingerprint:'<path d="M12 4.2a7.8 7.8 0 0 0-7.8 7.8v2a18 18 0 0 0 1 6"/><path d="M19.8 14v-2a7.8 7.8 0 0 0-3.9-6.7"/><path d="M8.2 20.2a16 16 0 0 1-1-5.2v-3a4.8 4.8 0 0 1 9.6 0v3a14 14 0 0 0 .5 4"/><path d="M11.2 12v3a12 12 0 0 0 1 4.6"/>',
+  arrowDown:'<path d="M12 4.5v14M6 12.5l6 6 6-6"/>',
+  arrowUp:'<path d="M12 19.5v-14M6 11.5l6-6 6 6"/>',
+  download:'<path d="M12 3.5v11M7 10l5 5 5-5M4 20.5h16"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  lock:'<rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  filter:'<path d="M3 5h18M6.5 12h11M10 19h4"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.6"/>',
+  adjust:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v9M8 12h8"/>',
+  cloud:'<path d="M17.5 19H7a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 11a4 4 0 0 1-.5 8z"/>',
+  cloudOff:'<path d="M2 2l20 20"/><path d="M9.4 5.5A6 6 0 0 1 18 11a4 4 0 0 1 1.6 7.65"/><path d="M17.5 19H7a4.5 4.5 0 0 1-.6-8.96"/>',
+  refresh:'<path d="M21 12a9 9 0 0 1-9 9 9 9 0 0 1-7.8-4.5"/><path d="M3 12a9 9 0 0 1 9-9 9 9 0 0 1 7.8 4.5"/><path d="M16 7.5h4v-4"/><path d="M8 16.5H4v4"/>',
+  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',
+  alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>'
+};
+function svg(name, size){
+  const s = size||20;
+  return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]||""}</svg>`;
+}
+function googleMark(){
+  return `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+  </svg>`;
+}
+
+function acctLogo(a, big){
+  const l = LOGOS[a.logo] || LOGOS.other;
+  return `<div class="acct-logo${big?" lg":""}" style="background:${l.bg}">${esc(l.txt)}</div>`;
+}
+
+/* ---------------- Local Persistence ---------------- */
+let DB = loadDB();
+function loadDB(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return defaultDB();
+    return migrateDB(JSON.parse(raw));
+  }catch(e){
+    console.warn("load failed",e);
+    return defaultDB();
+  }
+}
+function saveLocal(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }
+  catch(e){ toast("Could not save data locally"); console.error(e); }
+}
+
+/* ---------------- Automated Test / ?autostart=1 Support ---------------- */
+const urlParams = new URLSearchParams(window.location.search);
+if(urlParams.get("autostart") === "1"){
+  DB.settings.setupDone = true;
+  DB._meta.authChoiceDone = true;
+  saveLocal();
+}
+
+/* ---------------- Firebase Integration ---------------- */
+const OperationType = {
+  CREATE: "create",
+  UPDATE: "update",
+  DELETE: "delete",
+  LIST: "list",
+  GET: "get",
+  WRITE: "write"
+};
+
+let fb = null; // { app, auth, db, provider, sdk }
+let authReady = false;
+let currentUser = null;
+let syncStatus = navigator.onLine ? "guest" : "offline"; // guest | syncing | synced | offline | error
+let syncErrorMsg = "";
+let unsubscribers = [];
+let migrationInProgress = false;
+let migrationConflictPlan = null;
+let migrationDecisions = {};
+
+function handleFirestoreError(error, operationType, path){
+  const errInfo = {
+    error: error instanceof Error ? error.message : String(error),
+    authInfo: {
+      userId: fb?.auth?.currentUser?.uid || null,
+      email: fb?.auth?.currentUser?.email || null,
+      emailVerified: fb?.auth?.currentUser?.emailVerified ?? null,
+      isAnonymous: fb?.auth?.currentUser?.isAnonymous ?? null,
+      tenantId: fb?.auth?.currentUser?.tenantId || null,
+      providerInfo: (fb?.auth?.currentUser?.providerData || []).map(p=>({
+        providerId: p.providerId, email: p.email
+      }))
+    },
+    operationType,
+    path
+  };
+  console.error("Firestore Error: ", JSON.stringify(errInfo));
+  syncStatus = navigator.onLine ? "error" : "offline";
+  syncErrorMsg = errInfo.error;
+  updateSyncBadgesOnly();
+  throw new Error(JSON.stringify(errInfo));
+}
+
+function updateSyncBadgesOnly(){
+  const html = syncBadgeHtml();
+  $$("[data-sync-badge]").forEach(el=>{ el.outerHTML = html; });
+}
+
+function syncBadgeHtml(){
+  if(!currentUser){
+    const cls = navigator.onLine ? "guest" : "offline";
+    const lbl = navigator.onLine ? "Guest (Local)" : "Offline (Local)";
+    return `<span data-sync-badge class="sync-status ${cls}">${svg(navigator.onLine?"user":"cloudOff",14)}<span>${lbl}</span></span>`;
+  }
+  if(!navigator.onLine || syncStatus === "offline"){
+    return `<span data-sync-badge class="sync-status offline">${svg("cloudOff",14)}<span>Offline</span></span>`;
+  }
+  if(syncStatus === "syncing"){
+    return `<span data-sync-badge class="sync-status syncing"><span class="spin">${svg("refresh",14)}</span><span>Syncing…</span></span>`;
+  }
+  if(syncStatus === "error"){
+    return `<button data-sync-badge class="sync-status error" data-act="retrySync" title="${esc(syncErrorMsg)}">${svg("alert",14)}<span>Sync Error</span></button>`;
+  }
+  return `<span data-sync-badge class="sync-status synced">${svg("cloud",14)}<span>Synced</span></span>`;
+}
+
+async function initFirebase(){
+  try{
+    const cfgRes = await fetch("./firebase-applet-config.json", { cache:"no-store" });
+    if(!cfgRes.ok) throw new Error("Missing firebase-applet-config.json");
+    const cfg = await cfgRes.json();
+    if(!cfg || !cfg.apiKey || !cfg.projectId || !cfg.firestoreDatabaseId){
+      throw new Error("Incomplete firebase-applet-config.json");
+    }
+
+    const [appMod, authMod, fsMod] = await Promise.all([
+      import(/* @vite-ignore */ "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js"),
+      import(/* @vite-ignore */ "https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js"),
+      import(/* @vite-ignore */ "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js")
+    ]);
+
+    const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(cfg);
+    const auth = authMod.getAuth(app);
+    await authMod.setPersistence(auth, authMod.browserLocalPersistence);
+    const provider = new authMod.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt:"select_account" });
+
+    let db;
+    try{
+      db = fsMod.initializeFirestore(app, {
+        localCache: fsMod.persistentLocalCache({
+          tabManager: fsMod.persistentMultipleTabManager()
+        })
+      }, cfg.firestoreDatabaseId);
+    }catch(_cacheErr){
+      db = fsMod.getFirestore(app, cfg.firestoreDatabaseId);
+    }
+
+    fb = { app, auth, db, provider, cfg, sdk:{ ...appMod, ...authMod, ...fsMod } };
+
+    // Startup connection validation per Firebase integration guidelines
+    (async function testConnection(){
+      try{
+        await fsMod.getDocFromServer(fsMod.doc(db, "test", "connection"));
+      }catch(error){
+        if(error instanceof Error && error.message.includes("the client is offline")){
+          console.error("Please check your Firebase configuration or network connection.");
+          if(!navigator.onLine){ syncStatus = "offline"; updateSyncBadgesOnly(); }
+        }
+      }
+    })();
+
+    authMod.onAuthStateChanged(auth, async (user)=>{
+      authReady = true;
+      const prevUid = currentUser?.uid || null;
+      currentUser = user || null;
+      if(user && user.uid !== prevUid){
+        await handleAuthenticatedUser(user);
+      } else if(!user){
+        stopCloudListeners();
+        syncStatus = navigator.onLine ? "guest" : "offline";
+        if(prevUid !== null) renderSafe();
+        else updateSyncBadgesOnly();
+      }
+    });
+  }catch(err){
+    console.warn("Firebase initialization note:", err);
+    authReady = true;
+    syncStatus = navigator.onLine ? "guest" : "offline";
+  }
+}
+
+function stopCloudListeners(){
+  while(unsubscribers.length){
+    const unsub = unsubscribers.pop();
+    try{ unsub(); }catch(_e){}
+  }
+}
+
+function cleanStr(val, max){
+  return String(val ?? "").slice(0, max);
+}
+
+function buildUserRootPayload(user){
+  const { serverTimestamp } = fb.sdk;
+  return {
+    ownerId: user.uid,
+    displayName: cleanStr(user.displayName || DB.profile.name || "", 120),
+    email: cleanStr(user.email || "", 254),
+    photoURL: cleanStr(user.photoURL || "", 1024),
+    schemaVersion: 1,
+    serverCreatedAt: serverTimestamp(),
+    serverUpdatedAt: serverTimestamp()
+  };
+}
+
+function buildPrivateProfilePayload(user, isCreate=false, existingCreatedAt=null){
+  const { serverTimestamp } = fb.sdk;
+  const payload = {
+    ownerId: user.uid,
+    name: cleanStr(DB.profile.name || user.displayName || "", 120),
+    mobile: cleanStr(DB.profile.mobile || "", 32),
+    photo: DB.profile.photo ? cleanStr(DB.profile.photo, 120000) : null,
+    motivation: cleanStr(DB.profile.motivation || "", 1000),
+    rules: cleanStr(DB.profile.rules || "", 2000),
+    theme: ["system","light","dark"].includes(DB.settings.theme) ? DB.settings.theme : "system",
+    autoLock: clamp(Number(DB.settings.autoLock ?? 2), 0, 60),
+    setupDone: !!DB.settings.setupDone,
+    sources: (DB.sources||[]).slice(0,40).map(s=>cleanStr(s, 80)),
+    clientUpdatedAt: Date.now(),
+    serverUpdatedAt: serverTimestamp()
+  };
+  if(isCreate || !existingCreatedAt){
+    payload.serverCreatedAt = serverTimestamp();
+  } else {
+    payload.serverCreatedAt = existingCreatedAt;
+  }
+  return payload;
+}
+
+function buildDocPayload(kind, item, user, isCreate=false, existingCreatedAt=null){
+  const { serverTimestamp } = fb.sdk;
+  const now = Date.now();
+  const base = {
+    id: cleanStr(item.id, 128),
+    ownerId: user.uid,
+    clientUpdatedAt: item.clientUpdatedAt || now,
+    serverUpdatedAt: serverTimestamp(),
+    serverCreatedAt: (isCreate || !existingCreatedAt) ? serverTimestamp() : existingCreatedAt
+  };
+  if(kind==="account"){
+    return { ...base, name:cleanStr(item.name,80), type:item.type==="cash"?"cash":"bank", logo:cleanStr(item.logo||"other",32), archived:!!item.archived };
+  }
+  if(kind==="category"){
+    return { ...base, name:cleanStr(item.name,64) };
+  }
+  if(kind==="person"){
+    return { ...base, name:cleanStr(item.name,100) };
+  }
+  if(kind==="goal"){
+    return { ...base, name:cleanStr(item.name,120), target:round2(item.target), start:item.start, end:item.end };
+  }
+  if(kind==="transaction"){
+    const tx = {
+      ...base,
+      type: item.type,
+      amount: round2(item.amount),
+      accountId: cleanStr(item.accountId, 128),
+      date: item.date,
+      time: item.time || "00:00",
+      note: cleanStr(item.note || "", 500),
+      createdAt: Number(item.createdAt || now)
+    };
+    if(item.categoryId !== undefined && item.categoryId !== null) tx.categoryId = cleanStr(item.categoryId, 128);
+    if(item.source !== undefined && item.source !== null) tx.source = cleanStr(item.source, 100);
+    if(item.personId !== undefined && item.personId !== null) tx.personId = cleanStr(item.personId, 128);
+    return tx;
+  }
+  return base;
+}
+
+// Keep track of serverCreatedAt timestamps for existing docs so updates satisfy immutable serverCreatedAt rule
+const serverCreatedCache = new Map(); // path -> Timestamp
+
+async function ensureUserRootDoc(user){
+  const { doc, getDoc, setDoc, updateDoc, serverTimestamp } = fb.sdk;
+  const rootPath = `users/${user.uid}`;
+  const ref = doc(fb.db, "users", user.uid);
+  try{
+    const snap = await getDoc(ref);
+    if(!snap.exists()){
+      await setDoc(ref, buildUserRootPayload(user));
+    } else {
+      await updateDoc(ref, {
+        displayName: cleanStr(user.displayName || DB.profile.name || "", 120),
+        email: cleanStr(user.email || "", 254),
+        photoURL: cleanStr(user.photoURL || "", 1024),
+        schemaVersion: 1,
+        serverUpdatedAt: serverTimestamp()
+      });
+    }
+  }catch(e){
+    handleFirestoreError(e, OperationType.WRITE, rootPath);
+  }
+}
+
+async function fetchCloudSnapshot(user){
+  const { doc, getDoc, collection, query, where, limit, getDocs } = fb.sdk;
+  const uid = user.uid;
+  const cloud = defaultDB();
+  let hasCloud = false;
+
+  try{
+    const profRef = doc(fb.db, "users", uid, "private", "profile");
+    const profSnap = await getDoc(profRef);
+    if(profSnap.exists()){
+      hasCloud = true;
+      const d = profSnap.data();
+      serverCreatedCache.set(`users/${uid}/private/profile`, d.serverCreatedAt);
+      cloud.profile = {
+        name: d.name || "", mobile: d.mobile || "", photo: d.photo || null,
+        motivation: d.motivation || "", rules: d.rules || ""
+      };
+      cloud.settings.theme = d.theme || "system";
+      cloud.settings.autoLock = d.autoLock ?? 2;
+      cloud.settings.setupDone = !!d.setupDone;
+      if(Array.isArray(d.sources) && d.sources.length) cloud.sources = d.sources;
+    }
+
+    const fetchCol = async (colName, maxLimit) => {
+      const path = `users/${uid}/${colName}`;
+      try{
+        const q = query(collection(fb.db, "users", uid, colName), where("ownerId","==",uid), limit(maxLimit));
+        const snap = await getDocs(q);
+        const items = [];
+        snap.forEach(docSnap=>{
+          const data = docSnap.data();
+          serverCreatedCache.set(`${path}/${docSnap.id}`, data.serverCreatedAt);
+          items.push(data);
+        });
+        if(items.length) hasCloud = true;
+        return items;
+      }catch(err){
+        handleFirestoreError(err, OperationType.LIST, path);
+      }
+    };
+
+    const [accts, cats, pers, txs, gls] = await Promise.all([
+      fetchCol("accounts", 200),
+      fetchCol("categories", 200),
+      fetchCol("persons", 300),
+      fetchCol("transactions", 1000),
+      fetchCol("goals", 100)
+    ]);
+    if(accts.length) cloud.accounts = accts;
+    if(cats.length) cloud.categories = cats;
+    if(pers.length) cloud.persons = pers;
+    cloud.transactions = txs;
+    cloud.goals = gls;
+  }catch(e){
+    // handleFirestoreError already logged/threw structured info if permission error
+    throw e;
+  }
+
+  return { hasCloud, cloud };
+}
+
+async function commitBatchedWrites(ops){
+  // ops: Array<{ type: 'set'|'delete', ref, data? }>
+  const { writeBatch } = fb.sdk;
+  const CHUNK = 350;
+  for(let i=0; i<ops.length; i+=CHUNK){
+    const batch = writeBatch(fb.db);
+    const slice = ops.slice(i, i+CHUNK);
+    for(const op of slice){
+      if(op.type==="set") batch.set(op.ref, op.data);
+      else if(op.type==="delete") batch.delete(op.ref);
+    }
+    await batch.commit();
+  }
+}
+
+async function uploadFullDatasetToCloud(user, dataset){
+  const { doc } = fb.sdk;
+  const uid = user.uid;
+  const ops = [];
+  const profPath = `users/${uid}/private/profile`;
+  const existingProfCreated = serverCreatedCache.get(profPath) || null;
+  ops.push({
+    type:"set",
+    ref: doc(fb.db, "users", uid, "private", "profile"),
+    data: buildPrivateProfilePayload(user, !existingProfCreated, existingProfCreated)
+  });
+
+  const addGroup = (colName, kind, items) => {
+    for(const item of items){
+      const p = `users/${uid}/${colName}/${item.id}`;
+      const created = serverCreatedCache.get(p) || null;
+      ops.push({
+        type:"set",
+        ref: doc(fb.db, "users", uid, colName, item.id),
+        data: buildDocPayload(kind, item, user, !created, created)
+      });
+    }
+  };
+  addGroup("accounts", "account", dataset.accounts || []);
+  addGroup("categories", "category", dataset.categories || []);
+  addGroup("persons", "person", dataset.persons || []);
+  addGroup("transactions", "transaction", dataset.transactions || []);
+  addGroup("goals", "goal", dataset.goals || []);
+
+  try{
+    await commitBatchedWrites(ops);
+  }catch(e){
+    handleFirestoreError(e, OperationType.WRITE, `users/${uid}`);
+  }
+}
+
+async function handleAuthenticatedUser(user){
+  if(migrationInProgress) return;
+  migrationInProgress = true;
+  syncStatus = navigator.onLine ? "syncing" : "offline";
+  updateSyncBadgesOnly();
+
+  try{
+    await ensureUserRootDoc(user);
+    const { hasCloud, cloud } = await fetchCloudSnapshot(user);
+
+    const localIsGuest = DB._meta.ownerUid !== user.uid;
+    const guestHasData = localIsGuest && hasGuestFinancialData(DB);
+
+    if(!hasCloud){
+      // Case A: New cloud account -> seed defaults + migrate local guest data safely
+      DB.settings.setupDone = true;
+      DB._meta.authChoiceDone = true;
+      if(!DB.profile.name && user.displayName) DB.profile.name = user.displayName;
+      await uploadFullDatasetToCloud(user, DB);
+      DB._meta.ownerUid = user.uid;
+      DB._meta.lastSyncedAt = Date.now();
+      saveLocal();
+      attachCloudListeners(user);
+      toast(guestHasData ? "Guest data migrated to your Google account" : "Cloud account ready");
+    } else if(!guestHasData){
+      // Case B: Existing cloud data and no un-migrated local guest data -> load cloud
+      const localSec = {
+        pinHash: DB.settings.pinHash, pinSalt: DB.settings.pinSalt,
+        biometric: DB.settings.biometric, bioId: DB.settings.bioId
+      };
+      DB = migrateDB(cloud);
+      Object.assign(DB.settings, localSec, { setupDone:true });
+      DB._meta.ownerUid = user.uid;
+      DB._meta.authChoiceDone = true;
+      DB._meta.lastSyncedAt = Date.now();
+      saveLocal();
+      attachCloudListeners(user);
+      toast("Synced with your Google account");
+    } else {
+      // Case C: Both cloud and local guest have records -> analyze safely!
+      const plan = analyzeMigrationMerge(DB, cloud);
+      if(plan.conflicts.length === 0){
+        // Safe automatic merge with zero conflicts and deduplication
+        await applyMergedPlanAndSync(user, plan.merged, plan.toUpload, cloud);
+        toast("Local guest data safely merged with cloud");
+      } else {
+        // Conflicts detected -> ask user before overwriting anything!
+        migrationConflictPlan = { user, plan, cloud };
+        migrationDecisions = {};
+        plan.conflicts.forEach(c=>{ migrationDecisions[`${c.kind}:${c.id}`] = "both"; });
+        openConflictResolutionModal();
+      }
+    }
+  }catch(e){
+    console.error("Auth sync setup failed:", e);
+    syncStatus = navigator.onLine ? "error" : "offline";
+    syncErrorMsg = e.message || "Sync failed";
+    toast("Connected to Google, waiting to sync cloud data");
+  }finally{
+    migrationInProgress = false;
+    renderSafe();
+  }
+}
+
+async function applyMergedPlanAndSync(user, merged, toUpload, cloudBase){
+  const { doc } = fb.sdk;
+  const uid = user.uid;
+  const ops = [];
+
+  const profPath = `users/${uid}/private/profile`;
+  const existingProfCreated = serverCreatedCache.get(profPath) || null;
+  DB.profile = Object.assign({}, DB.profile, merged.profile);
+  DB.sources = merged.sources;
+  DB.settings.setupDone = true;
+
+  ops.push({
+    type:"set",
+    ref: doc(fb.db, "users", uid, "private", "profile"),
+    data: buildPrivateProfilePayload(user, !existingProfCreated, existingProfCreated)
+  });
+
+  const pushOps = (colName, kind, items) => {
+    for(const item of items){
+      const p = `users/${uid}/${colName}/${item.id}`;
+      const created = serverCreatedCache.get(p) || null;
+      ops.push({
+        type:"set",
+        ref: doc(fb.db, "users", uid, colName, item.id),
+        data: buildDocPayload(kind, item, user, !created, created)
+      });
+    }
+  };
+  pushOps("accounts", "account", toUpload.accounts || []);
+  pushOps("categories", "category", toUpload.categories || []);
+  pushOps("persons", "person", toUpload.persons || []);
+  pushOps("transactions", "transaction", toUpload.transactions || []);
+  pushOps("goals", "goal", toUpload.goals || []);
+
+  await commitBatchedWrites(ops);
+
+  const localSec = {
+    pinHash: DB.settings.pinHash, pinSalt: DB.settings.pinSalt,
+    biometric: DB.settings.biometric, bioId: DB.settings.bioId
+  };
+  DB = migrateDB({
+    ...cloudBase,
+    ...merged,
+    settings: { ...(cloudBase.settings||{}), ...localSec, setupDone:true }
+  });
+  DB._meta.ownerUid = uid;
+  DB._meta.authChoiceDone = true;
+  DB._meta.lastSyncedAt = Date.now();
+  saveLocal();
+  attachCloudListeners(user);
+}
+
+function openConflictResolutionModal(){
+  if(!migrationConflictPlan) return;
+  const { plan } = migrationConflictPlan;
+  const cList = plan.conflicts;
+  sheetCb = null;
+  openSheet(`
+    <h3>Resolve Local &amp; Cloud Conflicts</h3>
+    <div class="muted" style="font-size:13px;line-height:1.5;margin-bottom:12px">
+      Your browser has guest data and your Google account already has cloud records.
+      Non-conflicting items (${(plan.toUpload.transactions||[]).length} new transactions) will be merged without duplicates.
+      Choose how to handle the ${cList.length} conflict${cList.length>1?"s":""} below:
+    </div>
+    ${cList.map(c=>{
+      const key = `${c.kind}:${c.id}`;
+      const curChoice = migrationDecisions[key] || (c.kind==="transaction" ? "both" : "cloud");
+      return `<div class="conflict-box">
+        <div style="font-size:13px;font-weight:700">${esc(c.label)}</div>
+        <div class="conflict-grid">
+          <div class="conflict-col">
+            <div class="muted" style="font-size:11px;font-weight:700">This Device (Guest)</div>
+            <div style="margin-top:3px">${esc(c.localSummary)}</div>
+          </div>
+          <div class="conflict-col">
+            <div class="muted" style="font-size:11px;font-weight:700">Google Cloud</div>
+            <div style="margin-top:3px">${esc(c.cloudSummary)}</div>
+          </div>
+        </div>
+        <div class="seg" style="margin-top:8px">
+          <button class="seg-btn ${curChoice==="cloud"?"active":""}" data-act="setConflict" data-key="${esc(key)}" data-val="cloud">Keep Cloud</button>
+          <button class="seg-btn ${curChoice==="local"?"active":""}" data-act="setConflict" data-key="${esc(key)}" data-val="local">Keep Local</button>
+          ${c.kind==="transaction"?`<button class="seg-btn ${curChoice==="both"?"active":""}" data-act="setConflict" data-key="${esc(key)}" data-val="both">Keep Both</button>`:""}
+        </div>
+      </div>`;
+    }).join("")}
+    <button class="btn primary" style="margin-top:6px" data-act="applyMigrationMerge">Apply Merge &amp; Sync</button>
+    <button class="btn ghost" style="margin-top:8px" data-act="exportBackup">Download Local JSON First</button>
+  `);
+}
+
+function attachCloudListeners(user){
+  stopCloudListeners();
+  const { doc, collection, query, where, orderBy, limit, onSnapshot, onSnapshotsInSync } = fb.sdk;
+  const uid = user.uid;
+
+  const markSnap = (snap) => {
+    if(!navigator.onLine){ syncStatus = "offline"; }
+    else if(snap.metadata.hasPendingWrites){ syncStatus = "syncing"; }
+    else { syncStatus = "synced"; DB._meta.lastSyncedAt = Date.now(); }
+    updateSyncBadgesOnly();
+  };
+
+  // Profile & preferences listener
+  const profPath = `users/${uid}/private/profile`;
+  unsubscribers.push(onSnapshot(doc(fb.db, "users", uid, "private", "profile"), (snap)=>{
+    if(snap.exists()){
+      const d = snap.data();
+      serverCreatedCache.set(profPath, d.serverCreatedAt);
+      DB.profile = {
+        name: d.name || "", mobile: d.mobile || "", photo: d.photo || null,
+        motivation: d.motivation || "", rules: d.rules || ""
+      };
+      if(d.theme) DB.settings.theme = d.theme;
+      if(d.autoLock !== undefined) DB.settings.autoLock = d.autoLock;
+      if(d.setupDone !== undefined) DB.settings.setupDone = !!d.setupDone;
+      if(Array.isArray(d.sources) && d.sources.length) DB.sources = d.sources;
+      saveLocal();
+    }
+    markSnap(snap);
+    renderSafe();
+  }, (err)=>handleFirestoreError(err, OperationType.GET, profPath)));
+
+  // Subcollection listener helper
+  const watchCol = (colName, key, maxLimit, extraOrderBy=null) => {
+    const path = `users/${uid}/${colName}`;
+    const constraints = [where("ownerId","==",uid)];
+    if(extraOrderBy) constraints.push(orderBy(extraOrderBy, "desc"));
+    constraints.push(limit(maxLimit));
+    const q = query(collection(fb.db, "users", uid, colName), ...constraints);
+
+    unsubscribers.push(onSnapshot(q, (snap)=>{
+      const list = [];
+      snap.forEach(d=>{
+        const data = d.data();
+        serverCreatedCache.set(`${path}/${d.id}`, data.serverCreatedAt);
+        list.push(data);
+      });
+      if(colName==="accounts" && list.length===0) return;
+      if(colName==="categories" && list.length===0) return;
+      DB[key] = list;
+      saveLocal();
+      markSnap(snap);
+      renderSafe();
+    }, (err)=>handleFirestoreError(err, OperationType.LIST, path)));
+  };
+
+  watchCol("accounts", "accounts", 200);
+  watchCol("categories", "categories", 200);
+  watchCol("persons", "persons", 300);
+  watchCol("transactions", "transactions", 1000, "createdAt");
+  watchCol("goals", "goals", 100);
+
+  unsubscribers.push(onSnapshotsInSync(fb.db, ()=>{
+    if(currentUser && navigator.onLine && syncStatus !== "error"){
+      syncStatus = "synced";
+      updateSyncBadgesOnly();
+    }
+  }));
+}
+
+async function syncEntity(colName, kind, item){
+  if(!currentUser || !fb) return;
+  const { doc, setDoc } = fb.sdk;
+  const path = `users/${currentUser.uid}/${colName}/${item.id}`;
+  syncStatus = navigator.onLine ? "syncing" : "offline";
+  updateSyncBadgesOnly();
+  try{
+    const existingCreated = serverCreatedCache.get(path) || null;
+    const payload = buildDocPayload(kind, item, currentUser, !existingCreated, existingCreated);
+    await setDoc(doc(fb.db, "users", currentUser.uid, colName, item.id), payload);
+    syncStatus = navigator.onLine ? "synced" : "offline";
+    updateSyncBadgesOnly();
+  }catch(e){
+    handleFirestoreError(e, OperationType.WRITE, path);
+  }
+}
+
+async function deleteCloudEntity(colName, id){
+  if(!currentUser || !fb) return;
+  const { doc, deleteDoc } = fb.sdk;
+  const path = `users/${currentUser.uid}/${colName}/${id}`;
+  syncStatus = navigator.onLine ? "syncing" : "offline";
+  updateSyncBadgesOnly();
+  try{
+    await deleteDoc(doc(fb.db, "users", currentUser.uid, colName, id));
+    serverCreatedCache.delete(path);
+    syncStatus = navigator.onLine ? "synced" : "offline";
+    updateSyncBadgesOnly();
+  }catch(e){
+    handleFirestoreError(e, OperationType.DELETE, path);
+  }
+}
+
+async function syncPrivateProfile(){
+  if(!currentUser || !fb) return;
+  const { doc, setDoc } = fb.sdk;
+  const path = `users/${currentUser.uid}/private/profile`;
+  syncStatus = navigator.onLine ? "syncing" : "offline";
+  updateSyncBadgesOnly();
+  try{
+    const existingCreated = serverCreatedCache.get(path) || null;
+    const payload = buildPrivateProfilePayload(currentUser, !existingCreated, existingCreated);
+    await setDoc(doc(fb.db, "users", currentUser.uid, "private", "profile"), payload);
+    syncStatus = navigator.onLine ? "synced" : "offline";
+    updateSyncBadgesOnly();
+  }catch(e){
+    handleFirestoreError(e, OperationType.WRITE, path);
+  }
+}
+
+async function syncOpeningBalancesBatch(removedIds, addedTxs){
+  if(!currentUser || !fb) return;
+  const { doc } = fb.sdk;
+  const uid = currentUser.uid;
+  const ops = [];
+  for(const rid of removedIds){
+    ops.push({ type:"delete", ref: doc(fb.db, "users", uid, "transactions", rid) });
+  }
+  for(const t of addedTxs){
+    const p = `users/${uid}/transactions/${t.id}`;
+    const created = serverCreatedCache.get(p) || null;
+    ops.push({
+      type:"set",
+      ref: doc(fb.db, "users", uid, "transactions", t.id),
+      data: buildDocPayload("transaction", t, currentUser, !created, created)
+    });
+  }
+  syncStatus = navigator.onLine ? "syncing" : "offline";
+  updateSyncBadgesOnly();
+  try{
+    await commitBatchedWrites(ops);
+    syncStatus = navigator.onLine ? "synced" : "offline";
+    updateSyncBadgesOnly();
+  }catch(e){
+    handleFirestoreError(e, OperationType.WRITE, `users/${uid}/transactions`);
+  }
+}
+
+async function signInWithGoogle(){
+  if(!fb){
+    toast("Cloud configuration is unavailable. Continuing offline.");
+    return;
+  }
+  try{
+    await fb.sdk.signInWithPopup(fb.auth, fb.provider);
+  }catch(e){
+    console.warn("Google sign-in error:", e);
+    if(e.code === "auth/popup-closed-by-user") toast("Sign-in cancelled");
+    else if(e.code === "auth/popup-blocked") toast("Pop-up blocked. Allow pop-ups for this site and try again.");
+    else if(e.code === "auth/unauthorized-domain") toast("Add this domain to Firebase Authorized Domains in Firebase Console.");
+    else toast("Google sign-in failed: " + (e.message || e.code || "Unknown error"));
+  }
+}
+
+function promptLogout(){
+  if(!currentUser || !fb) return;
+  sheetCb = null;
+  openSheet(`
+    <h3>Log Out of Google?</h3>
+    <div class="muted" style="font-size:13px;line-height:1.55;margin-bottom:16px">
+      Your cloud data remains safely stored in your Google account (${esc(currentUser.email||"")}).
+      Logging out never deletes cloud data.
+    </div>
+    <button class="btn primary" data-act="logoutKeep">Log Out &amp; Keep Local Copy</button>
+    <button class="btn ghost" style="margin-top:10px;color:var(--red)" data-act="logoutClear">Log Out &amp; Start Fresh Guest</button>
+    <button class="btn ghost" style="margin-top:10px" data-act="closeSheet">Cancel</button>
+  `);
+}
+
+async function performLogout(clearLocal){
+  if(!fb) return;
+  try{
+    stopCloudListeners();
+    await fb.sdk.signOut(fb.auth);
+    currentUser = null;
+    if(clearLocal){
+      localStorage.removeItem(STORE_KEY);
+      DB = defaultDB();
+      DB.settings.setupDone = true;
+      DB._meta.authChoiceDone = true;
+      saveLocal();
+    } else {
+      DB._meta.ownerUid = null;
+      saveLocal();
+    }
+    closeSheet();
+    syncStatus = navigator.onLine ? "guest" : "offline";
+    goRoot("home");
+    toast("Logged out");
+  }catch(e){
+    toast("Could not log out: " + (e.message || "Error"));
+  }
+}
+
+window.addEventListener("online", ()=>{
+  if(currentUser){
+    syncStatus = "syncing";
+    updateSyncBadgesOnly();
+  } else {
+    syncStatus = "guest";
+    updateSyncBadgesOnly();
+  }
+});
+window.addEventListener("offline", ()=>{
+  syncStatus = "offline";
+  updateSyncBadgesOnly();
+});
+
+/* ---------------- Financial Wrappers ---------------- */
+const balances = () => computeBalances(DB);
+const summary = () => computeSummary(DB);
+const personOutstanding = id => computePersonOutstanding(DB, id);
+const goalSaved = g => computeGoalSaved(DB, g);
+const validateLedger = list => validateLedgerFor(DB, list);
+
+function txDirection(t){
+  switch(t.type){
+    case "add": case "borrow": case "lend_repay": case "savings_withdraw": return "in";
+    case "expense": case "lend": case "borrow_repay": case "savings_deposit": return "out";
+    case "adjustment": return t.amount>=0?"in":"out";
+    default: return "neutral";
+  }
+}
+function txTitle(t){
+  if(t.type==="expense"){
+    const c = DB.categories.find(c=>c.id===t.categoryId);
+    return c ? c.name : "Expense";
+  }
+  if(t.type==="add") return t.source || "Add Money";
+  if(t.type==="borrow"||t.type==="lend"||t.type==="borrow_repay"||t.type==="lend_repay"){
+    const p = DB.persons.find(p=>p.id===t.personId);
+    return (p?p.name:"Unknown") + " · " + TX_LABEL[t.type];
+  }
+  return TX_LABEL[t.type] || t.type;
+}
+function txIcon(t){
+  switch(t.type){
+    case "expense": return "wallet";
+    case "add": case "borrow": case "lend_repay": return "arrowDown";
+    case "lend": case "borrow_repay": return "arrowUp";
+    case "savings_deposit": case "savings_withdraw": return "savings";
+    case "adjustment": return "adjust";
+    default: return "wallet";
+  }
+}
+function txIconColor(t){
+  const d = txDirection(t);
+  if(t.type==="savings_deposit"||t.type==="savings_withdraw") return "var(--primary)";
+  if(d==="in") return "var(--green)";
+  if(d==="out") return "var(--red)";
+  return "var(--muted)";
+}
+function accountName(id){
+  const a = DB.accounts.find(a=>a.id===id);
+  return a ? a.name : "—";
+}
+function sortedTx(){
+  return [...DB.transactions].sort((a,b)=>{
+    const ka = (a.date||"")+"T"+(a.time||"00:00");
+    const kb = (b.date||"")+"T"+(b.time||"00:00");
+    if(ka!==kb) return ka<kb?1:-1;
+    return (b.createdAt||0)-(a.createdAt||0);
+  });
+}
+
+/* ---------------- Router & State ---------------- */
+let nav = [{screen:"home", params:{}}];
+let sheet = null;
+let locked = !!DB.settings.pinHash;
+
+let ignoreNextPop = 0;
+function cur(){ return nav[nav.length-1]; }
+function go(screen, params={}){
+  nav.push({screen, params});
+  history.pushState({d:nav.length},"");
+  render();
+}
+function goRoot(screen){
+  nav = [{screen, params:{}}];
+  history.replaceState({d:1},"");
+  render();
+}
+function back(){
+  if(sheet){ sheet=null; sheetCb=null; render(); return true; }
+  if(nav.length>1){ nav.pop(); render(); return true; }
+  if(cur().screen!=="home"){ goRoot("home"); return true; }
+  return false;
+}
+function showTabs(screen){
+  return ["home","history","loans","reports"].includes(screen);
+}
+
+/* ---------------- Theme ---------------- */
+function applyTheme(){
+  const t = DB.settings.theme;
+  const sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const dark = t==="dark" || (t==="system" && sysDark);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+}
+if(window.matchMedia){
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ()=>{
+    if(DB.settings.theme==="system") renderSafe();
+  });
+}
+
+/* ---------------- Safe Render (preserves active input focus on cloud snapshot) ---------------- */
+function isEditingInput(){
+  const ae = document.activeElement;
+  if(!ae) return false;
+  return ["INPUT","TEXTAREA","SELECT"].includes(ae.tagName) && $("#view")?.contains(ae);
+}
+
+function renderSafe(){
+  if(isEditingInput()){
+    updateSyncBadgesOnly();
+    return;
+  }
+  render();
+}
+
+function render(){
+  applyTheme();
+  const view = $("#view");
+  document.body.classList.remove("has-nav");
+
+  if(locked){ view.innerHTML = viewLock(); view.style.paddingBottom="0"; return; }
+  view.style.paddingBottom="";
+
+  if(!DB.settings.setupDone){ view.innerHTML = viewSetup(); return; }
+
+  const c = cur();
+  let html = "";
+  switch(c.screen){
+    case "home":     html = viewHome(); break;
+    case "history":  html = viewHistory(); break;
+    case "loans":    html = viewLoans(); break;
+    case "reports":  html = viewReports(); break;
+    case "settings": html = viewSettings(); break;
+    case "profile":  html = viewProfile(); break;
+    case "accounts": html = viewAccounts(); break;
+    case "person":   html = viewPerson(c.params.id); break;
+    case "txdetail": html = viewTxDetail(c.params.id); break;
+    case "form":     html = viewForm(c.params); break;
+    case "about":    html = viewAbout(); break;
+    default:         html = viewHome();
+  }
+
+  view.dataset.screen = c.screen;
+  document.body.classList.add("has-nav");
+  view.innerHTML = html + tabbar(c.screen, showTabs(c.screen)) + (sheet || "");
+}
+
+function tabbar(active, main){
+  const tabs = [
+    {id:"home",    label:"Dashboard", icon:"home"},
+    {id:"history", label:"Transactions", icon:"history"},
+    {id:"add",     label:"Add Transaction", icon:"plus", add:true},
+    {id:"loans",   label:"Loans",   icon:"loans"},
+    {id:"reports", label:"Reports", icon:"reports"},
+    {id:"accounts",label:"Accounts",icon:"bank", desk:true},
+    {id:"settings",label:"Settings",icon:"settings", desk:true}
+  ];
+  return `<nav id="tabs" aria-label="Primary navigation" class="${main?"":"sub"}">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">${svg("wallet",18)}</div>
+      <div class="sidebar-name">FinMate</div>
+    </div>
+    ${tabs.map(t=>{
+      if(t.add){
+        return `<button class="tab add" data-act="openAdd" aria-label="Add Transaction">
+          <span class="fab">${svg("plus",22)}</span>
+          <span class="mob-only">Add</span>
+          <span class="desk-only">Add Transaction</span></button>`;
+      }
+      return `<button class="tab${t.desk?" desk-only":""} ${active===t.id?"active":""}" data-act="tab" data-tab="${t.id}">
+        ${svg(t.icon,20)}<span>${t.label}</span></button>`;
+    }).join("")}
+  </nav>`;
+}
+
+function topBar(title, leftBtnHtml="", rightExtraHtml=""){
+  const userAvatar = currentUser?.photoURL
+    ? `<img src="${esc(currentUser.photoURL)}" alt="${esc(currentUser.displayName||"User")}" referrerpolicy="no-referrer">`
+    : (DB.profile.photo
+      ? `<img src="${DB.profile.photo}" alt="Profile">`
+      : (DB.profile.name ? esc(DB.profile.name[0].toUpperCase()) : svg("user",17)));
+  const userLabel = currentUser?.displayName || DB.profile.name || "Guest";
+
+  return `<header class="appbar">
+    <div class="appbar-left">
+      ${leftBtnHtml}
+      <div class="appbar-title">${title}</div>
+    </div>
+    <div class="appbar-right">
+      ${syncBadgeHtml()}
+      ${rightExtraHtml}
+      <button class="row" data-act="nav" data-screen="settings" aria-label="Account and Settings"
+        style="padding:4px;border-radius:11px;border:1px solid var(--border);background:var(--card);min-height:40px">
+        <span class="avatar" style="width:30px;height:30px;font-size:12px;border-radius:8px">${userAvatar}</span>
+        <span class="desk-only" style="font-size:12.5px;font-weight:600;padding-right:6px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(userLabel)}</span>
+      </button>
+    </div>
+  </header>`;
+}
+
+/* ---------------- Lock Screen ---------------- */
+let pinBuf = "";
+let pinMode = "unlock";
+let pinFirst = "";
+
+function viewLock(){
+  const dots = [0,1,2,3].map(i=>`<div class="pin-dot ${i<pinBuf.length?"filled":""}"></div>`).join("");
+  const bio = DB.settings.biometric && DB.settings.bioId;
+  return `
+  <div class="center-screen">
+    <div class="brand-mark">${svg("lock",26)}</div>
+    <h1 style="font-size:20px;font-weight:800;margin:0">FinMate</h1>
+    <div class="muted" style="font-size:13px;margin-top:4px">Enter your PIN to continue</div>
+    <div class="pin-dots">${dots}</div>
+    <div class="keypad">
+      ${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="key" data-act="pin" data-k="${n}">${n}</button>`).join("")}
+      ${bio?`<button class="key" data-act="bioUnlock" aria-label="Fingerprint unlock" style="background:transparent;color:var(--primary)">${svg("fingerprint",26)}</button>`
+           :`<div class="key blank"></div>`}
+      <button class="key" data-act="pin" data-k="0">0</button>
+      <button class="key" data-act="pin" data-k="del" aria-label="Backspace" style="font-size:17px">⌫</button>
+    </div>
+    ${bio?`<div class="muted" style="font-size:12px;margin-top:16px">Or use fingerprint sensor</div>`:""}
+  </div>`;
+}
+
+async function hashPin(pin, saltHex){
+  const data = new TextEncoder().encode(saltHex + ":" + pin);
+  if(window.crypto && crypto.subtle && crypto.subtle.digest){
+    const buf = await crypto.subtle.digest("SHA-256", data);
+    return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  }
+  let h1=0x811c9dc5, h2=0x01000193;
+  for(let i=0;i<data.length;i++){
+    h1 ^= data[i]; h1 = Math.imul(h1, 16777619);
+    h2 = Math.imul(h2 ^ data[i], 2654435761);
+  }
+  return (h1>>>0).toString(16).padStart(8,"0") + (h2>>>0).toString(16).padStart(8,"0");
+}
+function randSalt(){
+  if(window.crypto && crypto.getRandomValues){
+    return [...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("");
+  }
+  return Math.random().toString(16).slice(2) + Date.now().toString(16);
+}
+
+async function pinKey(k){
+  if(k==="del"){ pinBuf = pinBuf.slice(0,-1); render(); return; }
+  if(pinBuf.length>=4) return;
+  pinBuf += k;
+  render();
+  if(pinBuf.length===4) setTimeout(handlePinComplete, 120);
+}
+
+async function handlePinComplete(){
+  const entered = pinBuf;
+  pinBuf = "";
+
+  if(pinMode==="unlock"){
+    const h = await hashPin(entered, DB.settings.pinSalt||"");
+    if(h === DB.settings.pinHash){ unlockApp(); }
+    else { render(); toast("Incorrect PIN"); }
+    return;
+  }
+  if(pinMode==="set"){
+    pinFirst = entered; pinMode = "confirm"; render();
+    toast("Re-enter your PIN to confirm");
+    return;
+  }
+  if(pinMode==="confirm"){
+    if(entered === pinFirst){
+      const salt = randSalt();
+      DB.settings.pinSalt = salt;
+      DB.settings.pinHash = await hashPin(entered, salt);
+      saveLocal();
+      pinMode = "unlock"; pinFirst = "";
+      render(); toast("PIN saved");
+      if(!DB.settings.setupDone) finishSetup();
+    } else {
+      pinMode = "set"; pinFirst = ""; render();
+      toast("PINs did not match. Try again.");
+    }
+  }
+}
+
+function unlockApp(){
+  locked = false; lastActive = Date.now(); render();
+}
+
+async function bioEnroll(){
+  if(!window.PublicKeyCredential || !navigator.credentials){
+    toast("Biometric authentication is not supported here"); return;
+  }
+  try{
+    const available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    if(!available){ toast("No enrolled fingerprint sensor found on this device"); return; }
+    const challenge = crypto.getRandomValues(new Uint8Array(32));
+    const userId = crypto.getRandomValues(new Uint8Array(16));
+    const cred = await navigator.credentials.create({publicKey:{
+      challenge, rp:{ name:"FinMate" },
+      user:{ id:userId, name:"finmate-user", displayName: DB.profile.name || "FinMate User" },
+      pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+      authenticatorSelection:{ authenticatorAttachment:"platform", userVerification:"required", residentKey:"preferred" },
+      timeout:60000, attestation:"none"
+    }});
+    if(!cred) throw new Error("no credential");
+    DB.settings.bioId = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+    DB.settings.biometric = true;
+    saveLocal(); render();
+    toast("Fingerprint unlock enabled");
+  }catch(e){
+    console.warn(e);
+    toast("Fingerprint setup failed or was cancelled");
+  }
+}
+
+async function bioUnlock(){
+  if(!DB.settings.bioId){ toast("Fingerprint is not set up"); return; }
+  try{
+    const challenge = crypto.getRandomValues(new Uint8Array(32));
+    const raw = Uint8Array.from(atob(DB.settings.bioId), c=>c.charCodeAt(0));
+    const res = await navigator.credentials.get({publicKey:{
+      challenge, allowCredentials:[{ id:raw, type:"public-key" }], userVerification:"required", timeout:60000
+    }});
+    if(res) unlockApp();
+  }catch(e){
+    console.warn(e);
+    toast("Fingerprint not recognised. Use your PIN.");
+  }
+}
+
+/* ---------------- First-Time Welcome & Setup ---------------- */
+let setupStage = "welcome"; // welcome | balances | pin
+let setupBalances = {};
+
+async function finishSetup(){
+  const addedTxs = applyOpeningBalances();
+  DB.settings.setupDone = true;
+  DB._meta.authChoiceDone = true;
+  saveLocal();
+  if(currentUser){
+    await uploadFullDatasetToCloud(currentUser, DB).catch(()=>{});
+    if(addedTxs.length) await syncOpeningBalancesBatch([], addedTxs).catch(()=>{});
+  }
+  nav = [{screen:"home", params:{}}];
+  lastActive = Date.now();
+  render();
+}
+
+function viewSetup(){
+  if(setupStage==="pin"){
+    const dots = [0,1,2,3].map(i=>`<div class="pin-dot ${i<pinBuf.length?"filled":""}"></div>`).join("");
+    return `
+    <div class="center-screen">
+      <div class="brand-mark">${svg("lock",26)}</div>
+      <h1 style="font-size:19px;font-weight:800;margin:0">${pinMode==="confirm"?"Confirm PIN":"Create a PIN (Optional)"}</h1>
+      <div class="muted" style="font-size:13px;margin-top:5px">
+        ${pinMode==="confirm"?"Enter the same 4 digits again":"Choose 4 digits to lock FinMate on this device"}
+      </div>
+      <div class="pin-dots">${dots}</div>
+      <div class="keypad">
+        ${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="key" data-act="pin" data-k="${n}">${n}</button>`).join("")}
+        <div class="key blank"></div>
+        <button class="key" data-act="pin" data-k="0">0</button>
+        <button class="key" data-act="pin" data-k="del" aria-label="Backspace" style="font-size:17px">⌫</button>
+      </div>
+      <div class="row" style="margin-top:20px;gap:20px">
+        <button class="link" data-act="setupBack">Back</button>
+        <button class="link" data-act="setupSkipPin">Skip PIN</button>
+      </div>
+    </div>`;
+  }
+
+  if(setupStage==="balances"){
+    const accts = DB.accounts.filter(a=>a.id!=="other");
+    return `
+    <div class="appbar"><div class="appbar-left"><div class="appbar-title" style="text-align:left">FinMate Setup</div></div></div>
+    <div class="page" style="max-width:560px;margin:0 auto">
+      <div class="section-head"><h3>Opening Balances</h3><span class="muted" style="font-size:12px">Optional</span></div>
+      <div class="card">
+        ${accts.map(a=>`
+          <div class="row" style="padding:8px 0">
+            ${acctLogo(a)}
+            <div class="grow" style="font-size:14px;font-weight:600">${esc(a.name)}</div>
+            <div style="width:140px">
+              <input type="number" inputmode="decimal" placeholder="0" aria-label="${esc(a.name)} opening balance"
+                id="setup-${a.id}" value="${setupBalances[a.id]||""}"
+                style="text-align:right;padding:9px 11px;font-weight:650">
+            </div>
+          </div>`).join("")}
+      </div>
+      <button class="btn primary" style="margin-top:16px" data-act="setupToPin">Continue</button>
+      <button class="btn ghost" style="margin-top:10px" data-act="setupSkipAll">Skip &amp; Open Dashboard</button>
+    </div>`;
+  }
+
+  return `
+  <div class="center-screen" style="max-width:460px">
+    <div class="brand-mark">${svg("wallet",26)}</div>
+    <h1 style="font-size:24px;font-weight:800;letter-spacing:-.5px;margin:0">Welcome to FinMate</h1>
+    <p class="muted" style="font-size:14px;margin:8px 0 24px;line-height:1.55">
+      Track your cash, mobile banking, loans, and savings goals seamlessly across mobile and desktop.
+    </p>
+    <div class="card" style="width:100%;text-align:left;padding:20px">
+      <button class="btn google-btn" data-act="googleSignIn">
+        ${googleMark()}<span>Sign in with Google</span>
+      </button>
+      <div class="muted" style="font-size:12px;text-align:center;margin:10px 0 14px">
+        Real-time sync across all your devices
+      </div>
+      <div class="divider"></div>
+      <button class="btn primary" style="margin-top:4px" data-act="continueGuest">Continue as Guest</button>
+      <div class="muted" style="font-size:12px;text-align:center;margin-top:10px;line-height:1.5">
+        Use FinMate locally on this browser. You can sign in with Google later and migrate your data anytime.
+      </div>
+    </div>
+  </div>`;
+}
+
+function collectSetupBalances(){
+  DB.accounts.filter(a=>a.id!=="other").forEach(a=>{
+    const el = document.getElementById("setup-"+a.id);
+    if(el) setupBalances[a.id] = num(el.value);
+  });
+}
+function applyOpeningBalances(){
+  const added = [];
+  Object.entries(setupBalances).forEach(([id,amt])=>{
+    if(amt>0){
+      const tx = {
+        id:uid(), type:"opening", amount:round2(amt), accountId:id,
+        date:todayStr(), time:"00:00", note:"Opening balance", createdAt:Date.now()
+      };
+      DB.transactions.push(tx);
+      added.push(tx);
+    }
+  });
+  return added;
+}
+
+/* ---------------- Home / Dashboard ---------------- */
+let bankOpen = false;
+
+function viewHome(){
+  const s = summary();
+  const recent = sortedTx().slice(0,6);
+  const ms = monthStats();
+  const goal = DB.goals[0];
+  const st = savingsTotals();
+
+  return `
+  ${topBar("Dashboard")}
+  <div class="page">
+    <div class="kpi-strip">
+      <div class="card">
+        <div class="muted" style="font-size:12px;font-weight:600">Total Balance</div>
+        <div class="num" style="font-size:22px;font-weight:800;margin-top:4px">${fmt(s.total)}</div>
+      </div>
+      <div class="card">
+        <div class="muted" style="font-size:12px;font-weight:600">This Month Income</div>
+        <div class="num" style="font-size:22px;font-weight:800;margin-top:4px;color:var(--green)">${fmt(ms.added)}</div>
+      </div>
+      <div class="card">
+        <div class="muted" style="font-size:12px;font-weight:600">This Month Expenses</div>
+        <div class="num" style="font-size:22px;font-weight:800;margin-top:4px;color:var(--red)">${fmt(ms.exp)}</div>
+      </div>
+      <div class="card">
+        <div class="muted" style="font-size:12px;font-weight:600">Current Savings</div>
+        <div class="num" style="font-size:22px;font-weight:800;margin-top:4px;color:var(--primary)">${fmt(s.savings)}</div>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div class="col">
+        <div class="hero">
+          <div class="lbl">Total Balance</div>
+          <div class="bal num">${fmt(s.total)}</div>
+          <div class="hero-sub">
+            <div>
+              <div class="k">Only Cash</div>
+              <div class="v num">${fmt(s.cash)}</div>
+            </div>
+            <button data-act="toggleBank" aria-expanded="${bankOpen?"true":"false"}">
+              <div class="k" style="display:flex;align-items:center;gap:4px">
+                Only Bank
+                <span style="transition:transform .25s;display:inline-block;transform:rotate(${bankOpen?90:0}deg)">${svg("chevron",12)}</span>
+              </div>
+              <div class="v num">${fmt(s.bank)}</div>
+            </button>
+          </div>
+          <div class="bank-panel ${bankOpen?"open":""}">
+            <div style="margin-top:14px;background:rgba(255,255,255,.13);border-radius:13px;padding:4px 12px">
+              ${DB.accounts.filter(a=>a.type==="bank" && (!a.archived || (s.bal[a.id]||0)!==0)).map(a=>`
+                <div class="bank-row">
+                  ${acctLogo(a)}
+                  <div class="grow" style="font-size:13px;font-weight:600">${esc(a.name)}</div>
+                  <div class="num" style="font-size:13.5px;font-weight:700">${fmt(s.bal[a.id]||0)}</div>
+                </div>`).join("")}
+              <div class="bank-row" style="border-top:1px solid rgba(255,255,255,.28)">
+                <div class="grow" style="font-size:13px;font-weight:700">Total Bank</div>
+                <div class="num" style="font-size:14px;font-weight:750">${fmt(s.bank)}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-head"><h3>Loans</h3>
+          <button class="link" data-act="tab" data-tab="loans">Manage</button></div>
+        <div class="stat-grid">
+          <div class="stat">
+            <div class="k">Borrowed (Payable)</div>
+            <div class="v num" style="color:var(--red)">${fmt(s.payable)}</div>
+          </div>
+          <div class="stat">
+            <div class="k">Lent (Receivable)</div>
+            <div class="v num" style="color:var(--green)">${fmt(s.receivable)}</div>
+          </div>
+        </div>
+
+        <div class="section-head"><h3>Savings</h3>
+          <button class="link" data-act="nav" data-screen="profile">Goals &amp; Details</button></div>
+        <div class="card">
+          <div class="between">
+            <div>
+              <div class="muted" style="font-size:12px;font-weight:600">Current Savings</div>
+              <div class="num" style="font-size:21px;font-weight:800;margin-top:2px">${fmt(s.savings)}</div>
+            </div>
+            <button class="icon-btn" data-act="openAdd" aria-label="Add savings or transaction">${svg("plus")}</button>
+          </div>
+          <div class="divider"></div>
+          <div class="stat-grid">
+            <div class="stat" style="background:transparent;padding:0">
+              <div class="k">Total Deposited</div>
+              <div class="v num" style="font-size:14.5px;color:var(--green)">${fmt(st.in)}</div>
+            </div>
+            <div class="stat" style="background:transparent;padding:0">
+              <div class="k">Total Withdrawn</div>
+              <div class="v num" style="font-size:14.5px;color:var(--red)">${fmt(st.out)}</div>
+            </div>
+          </div>
+          ${goal?goalMini(goal):""}
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="section-head" style="margin-top:0"><h3>This Month</h3></div>
+        <div class="card">
+          <div class="stat-grid">
+            <div class="stat">
+              <div class="k">Money Added</div>
+              <div class="v num" style="color:var(--green)">${fmt(ms.added)}</div>
+            </div>
+            <div class="stat">
+              <div class="k">Expenses</div>
+              <div class="v num" style="color:var(--red)">${fmt(ms.exp)}</div>
+            </div>
+            <div class="stat">
+              <div class="k">Savings In</div>
+              <div class="v num">${fmt(ms.savIn)}</div>
+            </div>
+            <div class="stat">
+              <div class="k">Savings Out</div>
+              <div class="v num">${fmt(ms.savOut)}</div>
+            </div>
+          </div>
+          ${Object.keys(ms.catTotals).length?`
+            <div class="divider"></div>
+            <div class="muted" style="font-size:12px;font-weight:650;margin-bottom:10px">Top Expense Categories</div>
+            ${catBars(ms.catTotals)}
+          `:""}
+        </div>
+
+        <div class="section-head"><h3>Recent Transactions</h3>
+          <button class="link" data-act="tab" data-tab="history">View all</button></div>
+        ${recent.length ? `<div class="card">${recent.map(txRow).join("")}</div>` : emptyState("history","No transactions yet","Tap Add Transaction to record your first entry")}
+      </div>
+    </div>
+  </div>`;
+}
+
+function goalMini(g){
+  const saved = goalSaved(g);
+  const pct = g.target>0 ? clamp(saved/g.target*100,0,100) : 0;
+  return `
+  <div class="divider"></div>
+  <div class="between" style="margin-bottom:7px">
+    <div style="font-size:13px;font-weight:700">${esc(g.name)}</div>
+    <div class="muted num" style="font-size:12px;font-weight:700">${Math.round(pct)}%</div>
+  </div>
+  <div class="prog"><i style="width:${pct}%"></i></div>
+  <div class="between" style="margin-top:6px">
+    <span class="muted" style="font-size:11.5px">${fmt(saved)} saved</span>
+    <span class="muted" style="font-size:11.5px">Target ${fmt(g.target)}</span>
+  </div>`;
+}
+
+function savingsTotals(){
+  let i=0,o=0;
+  for(const t of DB.transactions){
+    if(t.type==="savings_deposit") i+=t.amount;
+    if(t.type==="savings_withdraw") o+=t.amount;
+  }
+  return {in:round2(i), out:round2(o)};
+}
+
+function monthStats(){
+  const ym = todayStr().slice(0,7);
+  let added=0,exp=0,savIn=0,savOut=0;
+  const catTotals = {};
+  for(const t of DB.transactions){
+    if(!t.date || !t.date.startsWith(ym)) continue;
+    if(t.type==="add") added += t.amount;
+    if(t.type==="expense"){
+      exp += t.amount;
+      catTotals[t.categoryId] = (catTotals[t.categoryId]||0) + t.amount;
+    }
+    if(t.type==="savings_deposit")  savIn  += t.amount;
+    if(t.type==="savings_withdraw") savOut += t.amount;
+  }
+  return {added:round2(added), exp:round2(exp), savIn:round2(savIn), savOut:round2(savOut), catTotals};
+}
+
+function catBars(catTotals){
+  const entries = Object.entries(catTotals).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  const max = Math.max(...entries.map(e=>e[1]),1);
+  return entries.map(([cid,val])=>{
+    const c = DB.categories.find(c=>c.id===cid);
+    const pct = (val/max)*100;
+    return `<div style="margin-bottom:9px">
+      <div class="between" style="margin-bottom:4px">
+        <span style="font-size:12.5px;font-weight:600">${esc(c?c.name:"Other")}</span>
+        <span class="num" style="font-size:12px;font-weight:700;color:var(--red)">${fmt(val)}</span>
+      </div>
+      <div class="prog" style="height:6px"><i style="width:${pct}%;background:var(--red)"></i></div>
+    </div>`;
+  }).join("");
+}
+
+function txRow(t){
+  const dir = txDirection(t);
+  const sign = dir==="in" ? "+" : dir==="out" ? "-" : "";
+  const cls  = dir==="in" ? "amt-in" : dir==="out" ? "amt-out" : "amt-neutral";
+  const col  = txIconColor(t);
+  const acct = t.accountId ? accountName(t.accountId) : "";
+  return `
+  <button class="tx" data-act="txdetail" data-id="${t.id}">
+    <div class="tx-ic" style="background:${col}1A;color:${col}">${svg(txIcon(t),18)}</div>
+    <div class="grow">
+      <div class="tx-title">${esc(txTitle(t))}</div>
+      <div class="tx-sub">${esc(acct)} · ${fmtDateShort(t.date)} ${fmtTime(t.time)}</div>
+    </div>
+    <div class="tx-amt num ${cls}">${sign}${fmt(Math.abs(t.amount))}</div>
+  </button>`;
+}
+
+function emptyState(icon,t,s,ctaHtml=""){
+  return `<div class="empty">${svg(icon,36)}<div class="t">${esc(t)}</div><div class="s">${esc(s)}</div>${ctaHtml}</div>`;
+}
+
+/* ---------------- History / Transactions ---------------- */
+let histFilter = { q:"", type:"all", from:"", to:"", accountId:"all", categoryId:"all" };
+let histShowFilters = false;
+
+function filteredTransactions(){
+  let list = sortedTx();
+  const f = histFilter;
+  if(f.type!=="all") list = list.filter(t=>t.type===f.type);
+  if(f.from) list = list.filter(t=>t.date >= f.from);
+  if(f.to)   list = list.filter(t=>t.date <= f.to);
+  if(f.accountId!=="all") list = list.filter(t=>t.accountId===f.accountId);
+  if(f.categoryId!=="all") list = list.filter(t=>t.categoryId===f.categoryId);
+  if(f.q){
+    const q = f.q.toLowerCase();
+    list = list.filter(t=>{
+      const parts = [
+        txTitle(t), t.note||"", accountName(t.accountId),
+        TX_LABEL[t.type]||"", t.source||"",
+        (DB.categories.find(c=>c.id===t.categoryId)||{}).name||"",
+        (DB.persons.find(p=>p.id===t.personId)||{}).name||""
+      ];
+      return parts.join(" ").toLowerCase().includes(q);
+    });
+  }
+  return list;
+}
+
+function viewHistory(){
+  const list = filteredTransactions();
+  const groups = {};
+  list.forEach(t=>{ (groups[t.date] = groups[t.date]||[]).push(t); });
+
+  const typeChips = [
+    {id:"all",label:"All"},{id:"add",label:"Added"},{id:"expense",label:"Expense"},
+    {id:"borrow",label:"Borrowed"},{id:"lend",label:"Lent"},
+    {id:"savings_deposit",label:"Savings"},{id:"adjustment",label:"Adjustment"}
+  ];
+
+  return `
+  ${topBar("Transactions", "", `<button class="icon-btn" data-act="toggleFilters" aria-label="Toggle advanced filters">${svg("filter")}</button>`)}
+  <div class="page">
+    <div style="position:relative;margin-bottom:10px">
+      <input id="histSearch" placeholder="Search transactions, accounts, notes…" value="${esc(histFilter.q)}"
+        aria-label="Search transactions" style="padding-left:40px" oninput="window.__onHistSearch(this.value)">
+      <div style="position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none">
+        ${svg("search",17)}</div>
+    </div>
+
+    <div class="chips">
+      ${typeChips.map(c=>`<button class="chip ${histFilter.type===c.id?"active":""}"
+        data-act="histType" data-val="${c.id}">${c.label}</button>`).join("")}
+    </div>
+
+    ${histShowFilters?`
+    <div class="card" style="margin-bottom:14px">
+      <div class="grid2" style="margin-bottom:10px">
+        <div><label for="hfFrom" class="muted" style="font-size:11.5px;font-weight:600;display:block;margin-bottom:4px">From</label>
+          <input type="date" id="hfFrom" value="${histFilter.from}" onchange="window.__setHistFilter('from', this.value)"></div>
+        <div><label for="hfTo" class="muted" style="font-size:11.5px;font-weight:600;display:block;margin-bottom:4px">To</label>
+          <input type="date" id="hfTo" value="${histFilter.to}" onchange="window.__setHistFilter('to', this.value)"></div>
+      </div>
+      <div class="grid2">
+        <div class="field" style="margin-bottom:0">
+          <label for="hfAcct">Account</label>
+          <select id="hfAcct" onchange="window.__setHistFilter('accountId', this.value)">
+            <option value="all">All accounts</option>
+            ${DB.accounts.map(a=>`<option value="${a.id}" ${histFilter.accountId===a.id?"selected":""}>${esc(a.name)}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="hfCat">Category</label>
+          <select id="hfCat" onchange="window.__setHistFilter('categoryId', this.value)">
+            <option value="all">All categories</option>
+            ${DB.categories.map(c=>`<option value="${c.id}" ${histFilter.categoryId===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+    </div>`:""}
+
+    ${list.length===0 ? emptyState("history","No matching transactions","Try adjusting your filters or record a new transaction")
+      : `
+      <div class="tx-table-wrap card" style="padding:0;overflow-x:auto">
+        <table class="tx-table">
+          <thead>
+            <tr>
+              <th>Date &amp; Time</th>
+              <th>Details</th>
+              <th>Type</th>
+              <th>Account</th>
+              <th>Note</th>
+              <th class="r">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${list.map(t=>{
+              const dir = txDirection(t);
+              const sign = dir==="in" ? "+" : dir==="out" ? "-" : "";
+              const cls = dir==="in" ? "amt-in" : dir==="out" ? "amt-out" : "amt-neutral";
+              return `<tr data-act="txdetail" data-id="${t.id}">
+                <td class="muted" style="white-space:nowrap">${fmtDate(t.date)} · ${fmtTime(t.time)}</td>
+                <td style="font-weight:600">${esc(txTitle(t))}</td>
+                <td class="muted">${esc(TX_LABEL[t.type]||t.type)}</td>
+                <td>${esc(accountName(t.accountId))}</td>
+                <td class="muted" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.note||"—")}</td>
+                <td class="r num ${cls}" style="font-weight:700;white-space:nowrap">${sign}${fmt(Math.abs(t.amount))}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+      <div class="tx-mobile-list">
+        ${Object.keys(groups).sort((a,b)=>a<b?1:-1).map(d=>`
+          <div class="section-head"><h3>${fmtDateShort(d)}</h3>
+            <span class="muted" style="font-size:12px">${groups[d].length} item${groups[d].length>1?"s":""}</span></div>
+          <div class="card">${groups[d].map(txRow).join("")}</div>
+        `).join("")}
+      </div>
+      `}
+  </div>`;
+}
+
+let histSearchTimer;
+window.__onHistSearch = function(v){
+  clearTimeout(histSearchTimer);
+  histSearchTimer = setTimeout(()=>{
+    histFilter.q = v;
+    render();
+    const el = $("#histSearch");
+    if(el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  },200);
+};
+window.__setHistFilter = function(key, val){
+  histFilter[key] = val;
+  render();
+};
+
+/* ---------------- Transaction Detail ---------------- */
+function viewTxDetail(id){
+  const t = DB.transactions.find(t=>t.id===id);
+  if(!t) return `${topBar("Transaction", `<button class="icon-btn" data-act="back" aria-label="Back">${svg("back")}</button>`)}
+    <div class="page">${emptyState("info","Not found","This transaction no longer exists")}</div>`;
+  const dir = txDirection(t);
+  const sign = dir==="in"?"+":dir==="out"?"-":"";
+  const cls = dir==="in"?"amt-in":dir==="out"?"amt-out":"amt-neutral";
+  const person = DB.persons.find(p=>p.id===t.personId);
+  const cat = DB.categories.find(c=>c.id===t.categoryId);
+
+  const rows = [
+    ["Type", TX_LABEL[t.type]||t.type],
+    ["Date", fmtDate(t.date)],
+    ["Time", fmtTime(t.time)],
+    ["Account", accountName(t.accountId)],
+    cat?["Category",cat.name]:null,
+    t.source?["Source",t.source]:null,
+    person?["Person",person.name]:null,
+    t.note?["Note",t.note]:null
+  ].filter(Boolean);
+
+  return `
+  ${topBar("Transaction", `<button class="icon-btn" data-act="back" aria-label="Back">${svg("back")}</button>`)}
+  <div class="page" style="max-width:640px">
+    <div style="text-align:center;padding:16px 0 22px">
+      <div class="tx-ic" style="background:${txIconColor(t)}1A;color:${txIconColor(t)};margin:0 auto 12px;width:52px;height:52px;border-radius:16px">
+        ${svg(txIcon(t),24)}</div>
+      <div style="font-size:28px;font-weight:800;letter-spacing:-.7px" class="num ${cls}">${sign}${fmt(Math.abs(t.amount))}</div>
+      <div class="muted" style="font-size:13.5px;margin-top:4px">${esc(txTitle(t))}</div>
+    </div>
+
+    <div class="card">
+      ${rows.map((r,i)=>`
+        <div class="between" style="padding:10px 0;${i?"border-top:1px solid var(--border)":""}">
+          <span class="muted" style="font-size:13px;font-weight:600">${esc(r[0])}</span>
+          <span style="font-size:13.5px;font-weight:600;text-align:right;max-width:62%">${esc(r[1])}</span>
+        </div>`).join("")}
+    </div>
+
+    ${t.type==="opening" ? `<div class="muted" style="font-size:12px;text-align:center;margin-top:14px;line-height:1.5">
+      Opening balances can be edited from Settings → Opening Balance.</div>` : `
+    <div class="grid2" style="margin-top:16px">
+      <button class="btn primary" data-act="editTx" data-id="${t.id}">Edit Transaction</button>
+      <button class="btn ghost" style="color:var(--red)" data-act="deleteTx" data-id="${t.id}">Delete</button>
+    </div>`}
+  </div>`;
+}
+
+/* ---------------- Loans ---------------- */
+let loanTab = "borrow";
+
+function viewLoans(){
+  const persons = DB.persons.map(p=>({p, ...personOutstanding(p.id)}))
+    .filter(x=> x.payable>0 || x.receivable>0 || DB.transactions.some(t=>t.personId===x.p.id))
+    .sort((a,b)=> (b.payable+b.receivable) - (a.payable+a.receivable));
+
+  const s = summary();
+
+  return `
+  ${topBar("Loans")}
+  <div class="page" style="max-width:860px">
+    <div class="stat-grid" style="margin-bottom:14px">
+      <div class="card">
+        <div class="muted" style="font-size:12px;font-weight:600">Total Payable</div>
+        <div class="num" style="font-size:20px;font-weight:800;margin-top:4px;color:var(--red)">${fmt(s.payable)}</div>
+      </div>
+      <div class="card">
+        <div class="muted" style="font-size:12px;font-weight:600">Total Receivable</div>
+        <div class="num" style="font-size:20px;font-weight:800;margin-top:4px;color:var(--green)">${fmt(s.receivable)}</div>
+      </div>
+    </div>
+
+    <div class="seg" style="margin-bottom:14px">
+      <button class="seg-btn ${loanTab==="borrow"?"active":""}" data-act="loanTab" data-val="borrow">Borrowed</button>
+      <button class="seg-btn ${loanTab==="lend"?"active":""}" data-act="loanTab" data-val="lend">Lent</button>
+    </div>
+
+    <div style="margin-bottom:14px">
+      <button class="btn primary" data-act="newLoan" data-kind="${loanTab}">
+        ${loanTab==="borrow"?"Record Borrow":"Record Lend"}</button>
+    </div>
+
+    ${persons.length===0 ? emptyState("loans","No loan records","Record money you borrowed or lent to track repayments here")
+      : persons.map(({p,payable,receivable})=>{
+        const amt = loanTab==="borrow" ? payable : receivable;
+        const label = loanTab==="borrow" ? "Payable" : "Receivable";
+        const color = loanTab==="borrow" ? "var(--red)" : "var(--green)";
+        return `<button class="li" data-act="nav" data-screen="person" data-id="${p.id}">
+          <div class="avatar" style="background:var(--primary-soft);color:var(--primary);font-size:14px">
+            ${esc(p.name[0].toUpperCase())}</div>
+          <div class="grow">
+            <div class="t">${esc(p.name)}</div>
+            <div class="s">${label}${payable>0&&receivable>0?" · active both sides":""}</div>
+          </div>
+          <div style="text-align:right">
+            <div class="num" style="font-size:14.5px;font-weight:750;color:${color}">${fmt(amt)}</div>
+            ${payable>0&&receivable>0?`<div class="muted num" style="font-size:11px">${fmt(payable)} / ${fmt(receivable)}</div>`:""}
+          </div>
+        </button>`;
+      }).join("")}
+  </div>`;
+}
+
+/* ---------------- Sheets & Modals ---------------- */
+let sheetCb = null;
+let lastActive = Date.now();
+let hiddenAt = 0;
+
+function openSheet(inner){
+  sheet = `<div class="overlay" data-act="closeSheet"></div>
+           <div class="sheet" role="dialog" aria-modal="true"><div class="handle"></div>${inner}</div>`;
+  render();
+}
+function closeSheet(){ sheet = null; sheetCb = null; render(); }
+
+function formSheet(o){
+  sheetCb = o.onOk;
+  const fields = o.fields.map(x=>{
+    let ctl;
+    const ph = esc(x.placeholder||"");
+    if(x.type==="select"){
+      ctl = `<select id="sf-${x.id}">${x.options.map(op=>
+        `<option value="${esc(op.v)}" ${op.v===x.value?"selected":""}>${esc(op.l)}</option>`).join("")}</select>`;
+    } else if(x.type==="textarea"){
+      ctl = `<textarea id="sf-${x.id}" rows="3" placeholder="${ph}">${esc(x.value||"")}</textarea>`;
+    } else {
+      ctl = `<input id="sf-${x.id}" type="${x.type||"text"}" ${x.inputmode?`inputmode="${x.inputmode}"`:""}
+        ${x.maxlength?`maxlength="${x.maxlength}"`:""} ${x.type==="number"?'step="any"':""}
+        placeholder="${ph}" value="${esc(x.value ?? "")}" autocomplete="off">`;
+    }
+    return `<div class="field"><label for="sf-${x.id}">${esc(x.label)}</label>${ctl}</div>`;
+  }).join("");
+  openSheet(`<h3>${esc(o.title)}</h3>
+    ${o.note?`<div class="muted" style="font-size:12.5px;margin:-6px 0 14px;line-height:1.5">${esc(o.note)}</div>`:""}
+    ${fields}
+    <button class="btn primary" data-act="sheetOk">${esc(o.ok||"Save")}</button>`);
+}
+
+async function sheetOk(){
+  const cb = sheetCb; if(!cb) return;
+  const vals = {};
+  $$('[id^="sf-"]').forEach(el=>{ vals[el.id.slice(3)] = el.value; });
+  const keep = await cb(vals);
+  if(keep === false) return;
+  if(sheetCb === cb){ sheet = null; sheetCb = null; render(); }
+}
+
+function confirmSheet(title, msg, okLabel, fn, danger=true){
+  sheetCb = ()=>{ fn(); };
+  openSheet(`<h3>${esc(title)}</h3>
+    <div class="muted" style="font-size:13.5px;margin-bottom:16px;line-height:1.5">${esc(msg)}</div>
+    <button class="btn ${danger?"danger":"primary"}" data-act="sheetOk">${esc(okLabel)}</button>
+    <button class="btn ghost" style="margin-top:10px" data-act="closeSheet">Cancel</button>`);
+}
+
+function goBack(){
+  if(sheet){ closeSheet(); return; }
+  const hadMulti = nav.length > 1;
+  back();
+  if(hadMulti){
+    ignoreNextPop++;
+    history.back();
+  }
+}
+
+function openAddSheet(){
+  const items = [
+    ["add","Add Money","Pocket money, salary, gifts","arrowDown","var(--green)"],
+    ["expense","Add Expense","Food, transport, medicine…","wallet","var(--red)"],
+    ["savings_deposit","Deposit to Savings","Move money into savings","savings","var(--primary)"],
+    ["savings_withdraw","Withdraw from Savings","Move savings back to an account","savings","var(--primary)"],
+    ["borrow","Borrow","Money you took from someone","arrowDown","var(--green)"],
+    ["lend","Lend","Money you gave to someone","arrowUp","var(--red)"],
+    ["borrow_repay","Repay a Loan","Pay back what you owe","arrowUp","var(--red)"],
+    ["lend_repay","Receive Repayment","Someone paid you back","arrowDown","var(--green)"],
+    ["adjustment","Adjust Balance","Correct a mismatch","adjust","var(--muted)"]
+  ];
+  sheetCb = null;
+  openSheet(`<h3>Add Transaction</h3>${items.map(i=>`
+    <button class="li" data-act="addPick" data-kind="${i[0]}">
+      <div class="tx-ic" style="background:${i[4]}1A;color:${i[4]}">${svg(i[3],18)}</div>
+      <div class="grow"><div class="t">${i[1]}</div><div class="s">${i[2]}</div></div>
+      <span class="muted">${svg("chevron",16)}</span>
+    </button>`).join("")}`);
+}
+
+/* ---------------- Add / Edit Transaction Form ---------------- */
+const FORM = {
+  add:             {title:"Add Money",            source:true},
+  expense:         {title:"Add Expense",          cat:true},
+  borrow:          {title:"Borrow Money",         person:true},
+  lend:            {title:"Lend Money",           person:true},
+  borrow_repay:    {title:"Repay a Loan",         person:true, existing:"payable"},
+  lend_repay:      {title:"Receive Repayment",    person:true, existing:"receivable"},
+  savings_deposit: {title:"Deposit to Savings"},
+  savings_withdraw:{title:"Withdraw from Savings"},
+  adjustment:      {title:"Adjust Balance",       signed:true}
+};
+
+window.__onPersonChange = function(){
+  const s = $("#f-person"), n = $("#f-newperson");
+  if(n) n.classList.toggle("hidden", !s || s.value!=="__new");
+};
+
+function viewForm(p){
+  const editing = p.id ? DB.transactions.find(t=>t.id===p.id) : null;
+  if(p.id && !editing){
+    return `${topBar("Edit", `<button class="icon-btn" data-act="back" aria-label="Back">${svg("back")}</button>`)}
+      <div class="page">${emptyState("info","Not found","This transaction no longer exists")}</div>`;
+  }
+  const kind = editing ? editing.type : p.kind;
+  const cfg = FORM[kind];
+  const head = topBar(`${editing?"Edit · ":""}${cfg?cfg.title:"Transaction"}`, `<button class="icon-btn" data-act="back" aria-label="Back">${svg("back")}</button>`);
+  if(!cfg) return head + `<div class="page">${emptyState("info","Unknown type","")}</div>`;
+
+  const v = editing || {amount:"", accountId:null, date:todayStr(), time:nowTime(), note:"",
+    categoryId:(DB.categories[0]||{}).id, source:DB.sources[0], personId:p.personId||null};
+
+  const accts = DB.accounts.filter(a=>!a.archived || a.id===v.accountId);
+  const accId = v.accountId || (accts.find(a=>a.id==="cash")||accts[0]||{}).id;
+
+  let extra = "";
+  if(cfg.cat){
+    extra = `<div class="field"><label for="f-cat">Category</label><select id="f-cat">
+      ${DB.categories.map(c=>`<option value="${c.id}" ${c.id===v.categoryId?"selected":""}>${esc(c.name)}</option>`).join("")}
+    </select></div>`;
+  }
+  if(cfg.source){
+    const srcs = DB.sources.slice();
+    if(v.source && !srcs.includes(v.source)) srcs.push(v.source);
+    extra = `<div class="field"><label for="f-source">Source</label><select id="f-source">
+      ${srcs.map(s=>`<option value="${esc(s)}" ${s===v.source?"selected":""}>${esc(s)}</option>`).join("")}
+    </select></div>`;
+  }
+  if(cfg.person){
+    let list = DB.persons;
+    if(cfg.existing){
+      list = list.filter(x=> personOutstanding(x.id)[cfg.existing]>0 || x.id===v.personId);
+    }
+    const canNew = !cfg.existing;
+    if(!list.length && !canNew){
+      return head + `<div class="page">${emptyState("loans",
+        cfg.existing==="payable"?"Nothing to repay":"Nothing to collect",
+        cfg.existing==="payable"?"You have no outstanding borrowed money":"Nobody owes you money right now")}</div>`;
+    }
+    const sel = (v.personId && list.some(x=>x.id===v.personId)) ? v.personId : (list[0] ? list[0].id : "__new");
+    extra = `<div class="field"><label for="f-person">Person</label>
+      <select id="f-person" onchange="window.__onPersonChange()">
+        ${list.map(x=>{
+          const o = personOutstanding(x.id);
+          const hint = cfg.existing ? " — " + fmt(o[cfg.existing]) : "";
+          return `<option value="${x.id}" ${x.id===sel?"selected":""}>${esc(x.name)}${hint}</option>`;
+        }).join("")}
+        ${canNew?`<option value="__new" ${sel==="__new"?"selected":""}>+ New person</option>`:""}
+      </select>
+      ${canNew?`<input id="f-newperson" aria-label="New person name" placeholder="Person's name" class="${sel==="__new"?"":"hidden"}" style="margin-top:8px">`:""}
+    </div>`;
+  }
+
+  const accLabel = (kind==="expense"||kind==="lend"||kind==="borrow_repay"||kind==="savings_deposit") ? "Pay from account"
+                 : (kind==="adjustment") ? "Account" : "Into account";
+
+  return head + `
+  <div class="page" style="max-width:600px">
+    <div class="card">
+      <div class="field">
+        <label for="f-amount" style="text-align:center">Amount (৳)</label>
+        <input id="f-amount" class="amount-input num" type="number" inputmode="decimal" step="any"
+          placeholder="0" value="${editing?editing.amount:""}">
+        ${cfg.signed?`<div class="muted" style="font-size:12px;margin-top:6px;text-align:center">
+          Positive adds money to the account, negative removes it.</div>`:""}
+      </div>
+      <div class="field"><label for="f-account">${accLabel}</label><select id="f-account">
+        ${accts.map(a=>`<option value="${a.id}" ${a.id===accId?"selected":""}>${esc(a.name)}</option>`).join("")}
+      </select></div>
+      ${extra}
+      <div class="grid2">
+        <div class="field"><label for="f-date">Date</label><input id="f-date" type="date" value="${esc(v.date)}"></div>
+        <div class="field"><label for="f-time">Time</label><input id="f-time" type="time" value="${esc(v.time)}"></div>
+      </div>
+      <div class="field"><label for="f-note">Note (optional)</label>
+        <textarea id="f-note" rows="2" placeholder="Add a note">${esc(v.note||"")}</textarea></div>
+      <button class="btn primary" data-act="saveForm" data-kind="${kind}" data-id="${editing?editing.id:""}">
+        ${editing?"Save Changes":"Save"}</button>
+    </div>
+  </div>`;
+}
+
+async function saveForm(kind, editId){
+  const cfg = FORM[kind]; if(!cfg) return;
+  const g = id => { const el = document.getElementById(id); return el ? el.value : ""; };
+  let amount = num(g("f-amount"));
+  if(cfg.signed ? amount===0 : !(amount>0)){
+    toast(cfg.signed ? "Enter a non-zero amount" : "Enter a valid amount"); return;
+  }
+  amount = round2(amount);
+  const date = g("f-date");
+  if(!date){ toast("Choose a date"); return; }
+  const old = editId ? DB.transactions.find(t=>t.id===editId) : null;
+  const t = {
+    id: editId || uid(), type: kind, amount, accountId: g("f-account"),
+    date, time: g("f-time") || "00:00", note: g("f-note").trim().slice(0,500),
+    createdAt: old ? old.createdAt : Date.now(),
+    clientUpdatedAt: Date.now()
+  };
+  if(cfg.cat)    t.categoryId = g("f-cat");
+  if(cfg.source) t.source = g("f-source");
+  let newPerson = null;
+  if(cfg.person){
+    let pid = g("f-person");
+    if(pid==="__new" || !pid){
+      const name = g("f-newperson").trim().slice(0,100);
+      if(!name){ toast("Enter the person's name"); return; }
+      const ex = DB.persons.find(p=>p.name.toLowerCase()===name.toLowerCase());
+      if(ex) pid = ex.id; else { newPerson = {id:uid(), name, clientUpdatedAt:Date.now()}; pid = newPerson.id; }
+    }
+    t.personId = pid;
+  }
+  const list = editId ? DB.transactions.map(x=>x.id===editId ? t : x) : DB.transactions.concat([t]);
+  const err = validateLedger(list);
+  if(err){ toast(err); return; }
+
+  if(newPerson) DB.persons.push(newPerson);
+  DB.transactions = list;
+  saveLocal();
+  toast(editId ? "Changes saved" : "Transaction saved");
+  goBack();
+
+  if(newPerson) syncEntity("persons", "person", newPerson).catch(()=>{});
+  syncEntity("transactions", "transaction", t).catch(()=>{});
+}
+
+/* ---------------- Person (Loan Detail) ---------------- */
+function personTotals(id){
+  let b=0, br=0, l=0, lr=0;
+  for(const t of DB.transactions){
+    if(t.personId!==id) continue;
+    if(t.type==="borrow") b+=t.amount;
+    if(t.type==="borrow_repay") br+=t.amount;
+    if(t.type==="lend") l+=t.amount;
+    if(t.type==="lend_repay") lr+=t.amount;
+  }
+  return {b:round2(b), br:round2(br), l:round2(l), lr:round2(lr)};
+}
+function loanStatus(total, repaid){
+  if(total<=0) return null;
+  if(repaid>=total) return "paid";
+  if(repaid>0) return "partial";
+  return "pending";
+}
+function statusText(s){
+  if(!s) return "";
+  return `<span class="status-txt ${s}">${s==="paid"?"Paid":s==="partial"?"Partial":"Pending"}</span>`;
+}
+
+function viewPerson(id){
+  const p = DB.persons.find(x=>x.id===id);
+  const head = topBar(esc(p?p.name:"Person"),
+    `<button class="icon-btn" data-act="back" aria-label="Back">${svg("back")}</button>`,
+    p ? `<button class="icon-btn" data-act="renamePerson" data-id="${p.id}" aria-label="Rename person">${svg("edit",17)}</button>` : "");
+  if(!p) return head + `<div class="page">${emptyState("info","Not found","This person no longer exists")}</div>`;
+  const o = personOutstanding(id);
+  const tt = personTotals(id);
+  const txs = sortedTx().filter(t=>t.personId===id);
+  const bs = loanStatus(tt.b, tt.br), ls = loanStatus(tt.l, tt.lr);
+
+  return head + `
+  <div class="page" style="max-width:760px">
+    <div class="stat-grid">
+      <div class="card"><div class="muted" style="font-size:12px;font-weight:600">You owe</div><div class="num" style="font-size:20px;font-weight:800;margin-top:4px;color:var(--red)">${fmt(o.payable)}</div></div>
+      <div class="card"><div class="muted" style="font-size:12px;font-weight:600">Owes you</div><div class="num" style="font-size:20px;font-weight:800;margin-top:4px;color:var(--green)">${fmt(o.receivable)}</div></div>
+    </div>
+
+    ${(bs||ls)?`<div class="card" style="margin-top:12px">
+      ${bs?`<div class="between"><div><div style="font-size:13.5px;font-weight:700">Borrowed</div>
+        <div class="muted" style="font-size:12px">${fmt(tt.br)} repaid of ${fmt(tt.b)}</div></div>${statusText(bs)}</div>`:""}
+      ${bs&&ls?`<div class="divider"></div>`:""}
+      ${ls?`<div class="between"><div><div style="font-size:13.5px;font-weight:700">Lent</div>
+        <div class="muted" style="font-size:12px">${fmt(tt.lr)} received of ${fmt(tt.l)}</div></div>${statusText(ls)}</div>`:""}
+    </div>`:""}
+
+    <div class="grid2" style="margin-top:14px">
+      ${o.payable>0?`<button class="btn primary" data-act="personAct" data-kind="borrow_repay" data-id="${p.id}">Repay</button>`:""}
+      ${o.receivable>0?`<button class="btn primary" data-act="personAct" data-kind="lend_repay" data-id="${p.id}">Receive Payment</button>`:""}
+      <button class="btn ghost" data-act="personAct" data-kind="borrow" data-id="${p.id}">Borrow More</button>
+      <button class="btn ghost" data-act="personAct" data-kind="lend" data-id="${p.id}">Lend More</button>
+    </div>
+
+    <div class="section-head"><h3>History</h3></div>
+    ${txs.length?`<div class="card">${txs.map(txRow).join("")}</div>`:emptyState("history","No transactions","")}
+    ${txs.length===0?`<button class="btn ghost" style="margin-top:14px;color:var(--red)" data-act="deletePerson" data-id="${p.id}">Remove Person</button>`:""}
+  </div>`;
+}
+
+/* ---------------- Reports ---------------- */
+let repPeriod = "month";
+const CAT_COLORS = ["#2878B8","#1F8456","#E0A93C","#D64545","#8C3494","#EE7623","#0F4C8A","#637387"];
+
+function periodRange(p){
+  const d = new Date(), y = d.getFullYear(), m = d.getMonth();
+  const ds = (yy,mm,dd)=>`${yy}-${String(mm+1).padStart(2,"0")}-${String(dd).padStart(2,"0")}`;
+  switch(p){
+    case "month": return {from:ds(y,m,1), to:ds(y,m,new Date(y,m+1,0).getDate()), label:"This Month"};
+    case "last":  { const e = new Date(y,m,0);
+      return {from:ds(e.getFullYear(),e.getMonth(),1), to:ds(e.getFullYear(),e.getMonth(),e.getDate()), label:"Last Month"}; }
+    case "3m":    { const s = new Date(y,m-2,1);
+      return {from:ds(s.getFullYear(),s.getMonth(),1), to:todayStr(), label:"Last 3 Months"}; }
+    case "year":  return {from:`${y}-01-01`, to:`${y}-12-31`, label:String(y)};
+    default:      return {from:"0000-01-01", to:"9999-12-31", label:"All Time"};
+  }
+}
+
+function reportData(){
+  const r = periodRange(repPeriod);
+  const list = sortedTx().filter(t=>t.date>=r.from && t.date<=r.to);
+  const s = {added:0, exp:0, sIn:0, sOut:0, bor:0, len:0, rep:0, rec:0, cats:{}};
+  list.forEach(t=>{
+    switch(t.type){
+      case "add": s.added+=t.amount; break;
+      case "expense": s.exp+=t.amount; s.cats[t.categoryId]=(s.cats[t.categoryId]||0)+t.amount; break;
+      case "savings_deposit": s.sIn+=t.amount; break;
+      case "savings_withdraw": s.sOut+=t.amount; break;
+      case "borrow": s.bor+=t.amount; break;
+      case "lend": s.len+=t.amount; break;
+      case "borrow_repay": s.rep+=t.amount; break;
+      case "lend_repay": s.rec+=t.amount; break;
+    }
+  });
+  return {r, list, s};
+}
+
+function monthlySeries(n){
+  const out = [];
+  const d = new Date();
+  for(let i=n-1;i>=0;i--){
+    const dt = new Date(d.getFullYear(), d.getMonth()-i, 1);
+    const ym = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}`;
+    let added=0, exp=0;
+    DB.transactions.forEach(t=>{
+      if(!t.date || !t.date.startsWith(ym)) return;
+      if(t.type==="add") added+=t.amount;
+      if(t.type==="expense") exp+=t.amount;
+    });
+    out.push({label: dt.toLocaleDateString("en-GB",{month:"short"}), added, exp});
+  }
+  return out;
+}
+
+function viewReports(){
+  const {r, s} = reportData();
+  const chips = [["month","This Month"],["last","Last Month"],["3m","3 Months"],["year","This Year"],["all","All Time"]];
+  const net = round2(s.added - s.exp);
+  const catEntries = Object.entries(s.cats).sort((a,b)=>b[1]-a[1]);
+  const catColor = cid => { const i = DB.categories.findIndex(c=>c.id===cid); return CAT_COLORS[(i<0?CAT_COLORS.length-1:i)%CAT_COLORS.length]; };
+  const series = monthlySeries(6);
+  const mx = Math.max(1, ...series.map(m=>Math.max(m.added,m.exp)));
+
+  return `
+  ${topBar("Reports")}
+  <div class="page">
+    <div class="chips">
+      ${chips.map(c=>`<button class="chip ${repPeriod===c[0]?"active":""}" data-act="reportPeriod" data-val="${c[0]}">${c[1]}</button>`).join("")}
+    </div>
+
+    <div class="cols">
+      <div class="col">
+        <div class="card">
+          <div class="muted" style="font-size:12px;font-weight:600">${esc(r.label)} · Net (Added − Expenses)</div>
+          <div class="num" style="font-size:26px;font-weight:800;margin-top:3px;color:${net>=0?"var(--green)":"var(--red)"}">${fmt(net)}</div>
+          <div class="divider"></div>
+          <div class="stat-grid">
+            <div class="stat"><div class="k">Money Added</div><div class="v num" style="color:var(--green)">${fmt(s.added)}</div></div>
+            <div class="stat"><div class="k">Expenses</div><div class="v num" style="color:var(--red)">${fmt(s.exp)}</div></div>
+            <div class="stat"><div class="k">Savings In</div><div class="v num">${fmt(s.sIn)}</div></div>
+            <div class="stat"><div class="k">Savings Out</div><div class="v num">${fmt(s.sOut)}</div></div>
+            <div class="stat"><div class="k">Borrowed</div><div class="v num">${fmt(s.bor)}</div></div>
+            <div class="stat"><div class="k">Lent</div><div class="v num">${fmt(s.len)}</div></div>
+            <div class="stat"><div class="k">Repaid by you</div><div class="v num">${fmt(s.rep)}</div></div>
+            <div class="stat"><div class="k">Received back</div><div class="v num">${fmt(s.rec)}</div></div>
+          </div>
+        </div>
+
+        <div class="section-head"><h3>Spending by Category</h3></div>
+        <div class="card">
+          ${catEntries.length?`
+            <div style="display:flex;height:10px;border-radius:100px;overflow:hidden;gap:2px;margin-bottom:14px">
+              ${catEntries.map(([cid,v])=>`<div style="flex:${v};background:${catColor(cid)}"></div>`).join("")}
+            </div>
+            ${catEntries.map(([cid,v])=>{
+              const c = DB.categories.find(c=>c.id===cid);
+              return `<div class="between" style="padding:7px 0">
+                <span style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600">
+                  <i style="width:10px;height:10px;border-radius:3px;background:${catColor(cid)};display:inline-block"></i>${esc(c?c.name:"Other")}</span>
+                <span class="num" style="font-size:13.5px;font-weight:700">${fmt(v)}
+                  <span class="muted" style="font-size:11.5px;font-weight:600"> · ${s.exp>0?Math.round(v/s.exp*100):0}%</span></span>
+              </div>`;}).join("")}`
+            : `<div class="muted" style="font-size:13px;text-align:center;padding:12px 0">No expenses in this period</div>`}
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="section-head" style="margin-top:0"><h3>Last 6 Months</h3></div>
+        <div class="card">
+          <div class="bars">
+            ${series.map(m=>`
+              <div class="bar-col" title="${esc(m.label)}: Added ${esc(fmt(m.added))}, Expenses ${esc(fmt(m.exp))}">
+                <div class="bar-wrap" style="gap:4px">
+                  <div class="bar" style="width:38%;height:${m.added/mx*100}%;background:var(--green)"></div>
+                  <div class="bar" style="width:38%;height:${m.exp/mx*100}%;background:var(--red)"></div>
+                </div>
+                <div class="bar-lbl">${m.label}</div>
+              </div>`).join("")}
+          </div>
+          <div class="legend"><span><i style="background:var(--green)"></i>Money added</span><span><i style="background:var(--red)"></i>Expenses</span></div>
+        </div>
+
+        <div class="section-head"><h3>Export</h3></div>
+        <div class="grid2">
+          <button class="btn ghost" data-act="exportCSV">${svg("download",17)}<span>Download CSV</span></button>
+          <button class="btn ghost" data-act="printReport">Print / PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function download(name, mime, text){
+  const b = new Blob([text], {type:mime});
+  const u = URL.createObjectURL(b);
+  const a = document.createElement("a");
+  a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u), 1500);
+}
+
+function exportCSV(){
+  const {r, list} = reportData();
+  const q = x => `"${String(x ?? "").replace(/"/g,'""')}"`;
+  const rows = [["Date","Time","Type","Account","Category","Source","Person","Amount","Note"]];
+  list.forEach(t=>{
+    const cat = DB.categories.find(c=>c.id===t.categoryId);
+    const per = DB.persons.find(p=>p.id===t.personId);
+    rows.push([t.date, t.time||"", TX_LABEL[t.type]||t.type, accountName(t.accountId),
+      cat?cat.name:"", t.source||"", per?per.name:"", t.amount, t.note||""]);
+  });
+  download(`finmate-${r.label.replace(/\s+/g,"-").toLowerCase()}.csv`, "text/csv;charset=utf-8",
+    "\ufeff" + rows.map(x=>x.map(q).join(",")).join("\n"));
+  toast("CSV downloaded");
+}
+
+function printReport(){
+  const {r, list, s} = reportData();
+  const pa = $("#print-area");
+  pa.innerHTML = `<h1>FinMate Report</h1>
+    <div class="ph">${esc(r.label)} · ${esc(DB.profile.name||"")} · Generated ${fmtDate(todayStr())}</div>
+    <div>Money added: <b>${fmt(s.added)}</b> &nbsp; Expenses: <b>${fmt(s.exp)}</b> &nbsp;
+      Savings in: <b>${fmt(s.sIn)}</b> &nbsp; Savings out: <b>${fmt(s.sOut)}</b></div>
+    <table><thead><tr><th>Date</th><th>Type</th><th>Account</th><th>Details</th><th>Amount</th></tr></thead><tbody>
+    ${list.map(t=>`<tr><td>${fmtDate(t.date)} ${fmtTime(t.time)}</td><td>${esc(TX_LABEL[t.type]||t.type)}</td>
+      <td>${esc(accountName(t.accountId))}</td><td>${esc(txTitle(t)+(t.note?" — "+t.note:""))}</td>
+      <td>${fmt(t.amount)}</td></tr>`).join("")}
+    </tbody></table>`;
+  setTimeout(()=>window.print(), 80);
+}
+
+/* ---------------- Settings ---------------- */
+function viewSettings(){
+  const st = DB.settings;
+  const row = (ic,t,s,attrs)=>`<button class="li" ${attrs}>
+    <div class="tx-ic" style="background:var(--primary-soft);color:var(--primary)">${svg(ic,18)}</div>
+    <div class="grow"><div class="t">${esc(t)}</div>${s?`<div class="s">${esc(s)}</div>`:""}</div>
+    <span class="muted">${svg("chevron",16)}</span></button>`;
+  const head = h => `<div class="section-head"><h3>${h}</h3></div>`;
+
+  const syncLabel = !currentUser ? "Not Connected (Guest Mode)"
+    : !navigator.onLine || syncStatus==="offline" ? "Connected · Offline (Changes queued locally)"
+    : syncStatus==="syncing" ? "Connected · Syncing…"
+    : syncStatus==="error" ? "Connected · Sync error"
+    : "Connected · Real-time Sync Active";
+
+  return `
+  ${topBar("Settings", `<button class="icon-btn" data-act="back" aria-label="Back">${svg("back")}</button>`)}
+  <div class="page" style="max-width:780px">
+    ${head("Google Account & Cloud Sync")}
+    <div class="card">
+      ${currentUser ? `
+        <div class="row" style="gap:12px">
+          <div class="avatar" style="width:48px;height:48px;font-size:18px">
+            ${currentUser.photoURL?`<img src="${esc(currentUser.photoURL)}" alt="${esc(currentUser.displayName||"Google user")}" referrerpolicy="no-referrer">`:esc((currentUser.displayName||currentUser.email||"U")[0].toUpperCase())}
+          </div>
+          <div class="grow">
+            <div style="font-size:15px;font-weight:700">${esc(currentUser.displayName || "Google User")}</div>
+            <div class="muted" style="font-size:12.5px">${esc(currentUser.email || "")}</div>
+            <div style="font-size:12px;font-weight:650;margin-top:4px;color:${syncStatus==="error"?"var(--red)":"var(--green)"}">${esc(syncLabel)}</div>
+          </div>
+          ${syncBadgeHtml()}
+        </div>
+        <div class="grid2" style="margin-top:14px">
+          <button class="btn ghost" data-act="syncNow">${svg("refresh",16)}<span>Sync Now</span></button>
+          <button class="btn ghost" style="color:var(--red)" data-act="logoutPrompt">${svg("logout",16)}<span>Log Out</span></button>
+        </div>
+      ` : `
+        <div class="row" style="gap:12px;margin-bottom:14px">
+          <div class="avatar" style="width:46px;height:46px;background:var(--card2);color:var(--muted)">${svg("user",22)}</div>
+          <div class="grow">
+            <div style="font-size:15px;font-weight:700">Guest Mode</div>
+            <div class="muted" style="font-size:12.5px">Not Connected · Data saved only in this browser</div>
+          </div>
+          ${syncBadgeHtml()}
+        </div>
+        <button class="btn google-btn" data-act="googleSignIn">
+          ${googleMark()}<span>Sign in with Google &amp; Sync Data</span>
+        </button>
+        <div class="muted" style="font-size:12px;margin-top:10px;line-height:1.5">
+          Signing in safely migrates your local guest transactions, accounts, loans, and goals to your private Firebase cloud database.
+        </div>
+      `}
+    </div>
+
+    ${head("Profile & Accounts")}
+    ${row("user","Profile & Savings Goals","Name, photo, motivation, goals",'data-act="nav" data-screen="profile"')}
+    ${row("bank","Accounts","Cash, mobile banking & banks",'data-act="nav" data-screen="accounts"')}
+
+    ${head("Appearance")}
+    <div class="seg">
+      ${[["system","System"],["light","Light"],["dark","Dark"]].map(x=>
+        `<button class="seg-btn ${st.theme===x[0]?"active":""}" data-act="theme" data-val="${x[0]}">${x[1]}</button>`).join("")}
+    </div>
+
+    ${head("Security")}
+    ${row("lock", st.pinHash?"Change PIN":"Set PIN", st.pinHash?"4-digit PIN active":"Protect this device with a 4-digit PIN",'data-act="changePin"')}
+    ${st.pinHash?row("lock","Remove PIN","Disable PIN lock on this device",'data-act="removePin"'):""}
+    ${row("fingerprint","Fingerprint unlock", st.biometric?"Enabled — tap to turn off":"Off — tap to turn on",'data-act="toggleBio"')}
+    <div class="li" style="cursor:default">
+      <div class="tx-ic" style="background:var(--primary-soft);color:var(--primary)">${svg("calendar",18)}</div>
+      <div class="grow"><div class="t">Auto-lock</div><div class="s">Lock after leaving the app</div></div>
+      <div style="width:130px"><select aria-label="Auto-lock timeout" onchange="window.__setAutoLock(+this.value)">
+        ${[[0,"Immediately"],[1,"1 minute"],[2,"2 minutes"],[5,"5 minutes"],[10,"10 minutes"]].map(o=>
+          `<option value="${o[0]}" ${st.autoLock===o[0]?"selected":""}>${o[1]}</option>`).join("")}
+      </select></div>
+    </div>
+
+    ${head("Data")}
+    ${row("wallet","Opening Balance","Edit starting balances",'data-act="openingBal"')}
+    ${row("filter","Expense Categories","Add or remove",'data-act="manageCats"')}
+    ${row("arrowDown","Income Sources","Add or remove",'data-act="manageSrc"')}
+    ${row("download","Export Backup","Save all data as a JSON file",'data-act="exportBackup"')}
+    ${row("history","Restore Backup","Load a FinMate backup file",'data-act="importBackup"')}
+    <button class="li" data-act="resetAll"><div class="tx-ic" style="background:var(--red-soft);color:var(--red)">${svg("trash",18)}</div>
+      <div class="grow"><div class="t" style="color:var(--red)">Erase Local Data</div><div class="s">Clears local browser records</div></div></button>
+
+    ${head("About")}
+    ${row("info","About FinMate",`Version ${APP_VERSION}`,'data-act="nav" data-screen="about"')}
+  </div>`;
+}
+
+window.__setAutoLock = function(val){
+  DB.settings.autoLock = val;
+  saveLocal();
+  syncPrivateProfile().catch(()=>{});
+  toast("Auto-lock updated");
+};
+
+function viewAbout(){
+  return `
+  ${topBar("About", `<button class="icon-btn" data-act="back" aria-label="Back">${svg("back")}</button>`)}
+  <div class="page" style="max-width:620px;text-align:center">
+    <div class="brand-mark" style="margin:20px auto 14px">${svg("wallet",26)}</div>
+    <h2 style="font-size:20px;font-weight:800;margin:0">FinMate</h2>
+    <div class="muted" style="font-size:13px;margin-top:4px">Version ${APP_VERSION}</div>
+    <div class="card" style="margin-top:20px;text-align:left;font-size:13.5px;line-height:1.65">
+      FinMate works both offline as a Guest ledger and online with real-time Google Cloud Firestore synchronization across mobile, tablet, and desktop browsers.
+      Use Export Backup in Settings anytime to download a local JSON copy of your financial records.
+    </div>
+  </div>`;
+}
+
+function manageList(kind){
+  const isCat = kind==="cat";
+  const items = isCat ? DB.categories.map(c=>({k:c.id,n:c.name})) : DB.sources.map((s,i)=>({k:String(i),n:s}));
+  sheetCb = null;
+  openSheet(`<h3>${isCat?"Expense Categories":"Income Sources"}</h3>
+    ${items.map(it=>`<div class="between" style="padding:9px 0;border-top:1px solid var(--border)">
+      <span style="font-size:14px;font-weight:600">${esc(it.n)}</span>
+      <button class="icon-btn plain" style="color:var(--red)" aria-label="Delete ${esc(it.n)}" data-act="${isCat?"delCat":"delSrc"}" data-id="${esc(it.k)}">${svg("trash",17)}</button>
+    </div>`).join("")}
+    <div class="row" style="margin-top:12px">
+      <input id="newitem" aria-label="New item name" placeholder="Add new…" style="flex:1">
+      <button class="btn primary sm" data-act="${isCat?"addCat":"addSrc"}">Add</button>
+    </div>`);
+}
+
+function openingBalanceSheet(){
+  const cur = {};
+  DB.transactions.forEach(t=>{ if(t.type==="opening") cur[t.accountId] = (cur[t.accountId]||0) + t.amount; });
+  formSheet({
+    title:"Opening Balances",
+    note:"Starting balance of each account. Other transactions are kept as they are.",
+    fields: DB.accounts.map(a=>({id:"ob-"+a.id, label:a.name, type:"number", inputmode:"decimal", value:cur[a.id]||"", placeholder:"0"})),
+    ok:"Save",
+    onOk: async v=>{
+      const removedIds = DB.transactions.filter(t=>t.type==="opening").map(t=>t.id);
+      const list = DB.transactions.filter(t=>t.type!=="opening");
+      const addedTxs = [];
+      DB.accounts.forEach(a=>{
+        const amt = round2(num(v["ob-"+a.id]));
+        if(amt>0){
+          const tx = {id:uid(), type:"opening", amount:amt, accountId:a.id,
+            date:todayStr(), time:"00:00", note:"Opening balance", createdAt:Date.now(), clientUpdatedAt:Date.now()};
+          list.push(tx);
+          addedTxs.push(tx);
+        }
+      });
+      const err = validateLedger(list);
+      if(err){ toast(err); return false; }
+      DB.transactions = list;
+      saveLocal();
+      toast("Opening balances updated");
+      syncOpeningBalancesBatch(removedIds, addedTxs).catch(()=>{});
+    }
+  });
+}
+
+function changePinSheet(){
+  if(!DB.settings.pinHash){
+    formSheet({
+      title:"Set PIN",
+      fields:[
+        {id:"nw", label:"New 4-digit PIN", type:"password", inputmode:"numeric", maxlength:4},
+        {id:"cf", label:"Confirm PIN", type:"password", inputmode:"numeric", maxlength:4}
+      ],
+      ok:"Save PIN",
+      onOk: async v=>{
+        if(!/^\d{4}$/.test(v.nw)){ toast("PIN must be 4 digits"); return false; }
+        if(v.nw!==v.cf){ toast("PINs do not match"); return false; }
+        const salt = randSalt();
+        DB.settings.pinSalt = salt;
+        DB.settings.pinHash = await hashPin(v.nw, salt);
+        saveLocal(); toast("PIN enabled");
+      }
+    });
+    return;
+  }
+  formSheet({
+    title:"Change PIN",
+    fields:[
+      {id:"cur", label:"Current PIN", type:"password", inputmode:"numeric", maxlength:4},
+      {id:"nw",  label:"New PIN",     type:"password", inputmode:"numeric", maxlength:4},
+      {id:"cf",  label:"Confirm new PIN", type:"password", inputmode:"numeric", maxlength:4}
+    ],
+    ok:"Change PIN",
+    onOk: async v=>{
+      if(!/^\d{4}$/.test(v.nw)){ toast("New PIN must be 4 digits"); return false; }
+      if(v.nw!==v.cf){ toast("PINs do not match"); return false; }
+      const h = await hashPin(v.cur, DB.settings.pinSalt||"");
+      if(h!==DB.settings.pinHash){ toast("Current PIN is wrong"); return false; }
+      const salt = randSalt();
+      DB.settings.pinSalt = salt;
+      DB.settings.pinHash = await hashPin(v.nw, salt);
+      saveLocal(); toast("PIN changed");
+    }
+  });
+}
+
+function removePinSheet(){
+  formSheet({
+    title:"Remove PIN",
+    fields:[{id:"cur", label:"Enter Current PIN", type:"password", inputmode:"numeric", maxlength:4}],
+    ok:"Remove PIN",
+    onOk: async v=>{
+      const h = await hashPin(v.cur, DB.settings.pinSalt||"");
+      if(h!==DB.settings.pinHash){ toast("Incorrect PIN"); return false; }
+      DB.settings.pinHash = null; DB.settings.pinSalt = null;
+      DB.settings.biometric = false; DB.settings.bioId = null;
+      saveLocal(); toast("PIN removed");
+    }
+  });
+}
+
+function exportBackup(){
+  const copy = JSON.parse(JSON.stringify(DB));
+  Object.assign(copy.settings, {pinHash:null, pinSalt:null, bioId:null, biometric:false});
+  download(`finmate-backup-${todayStr()}.json`, "application/json", JSON.stringify(copy, null, 2));
+  toast("Backup downloaded");
+}
+
+function pickFile(accept, cb){
+  const i = document.createElement("input");
+  i.type = "file"; i.accept = accept;
+  i.onchange = ()=>{ if(i.files && i.files[0]) cb(i.files[0]); };
+  i.click();
+}
+
+function importBackup(){
+  pickFile(".json,application/json", f=>{
+    const rd = new FileReader();
+    rd.onload = ()=>{
+      try{
+        const d = JSON.parse(rd.result);
+        if(!d || !Array.isArray(d.transactions) || !Array.isArray(d.accounts)) throw new Error("bad");
+        d.transactions = d.transactions.filter(t=>t && typeof t.amount==="number" && isFinite(t.amount) && TX_LABEL[t.type]);
+        confirmSheet("Restore backup?","This replaces your current data on this device" + (currentUser?" and syncs to your Google account.":"."),"Restore", async ()=>{
+          const keep = {pinHash:DB.settings.pinHash, pinSalt:DB.settings.pinSalt,
+            biometric:DB.settings.biometric, bioId:DB.settings.bioId};
+          DB = migrateDB(d);
+          Object.assign(DB.settings, keep, {setupDone:true});
+          DB._meta.authChoiceDone = true;
+          if(currentUser) DB._meta.ownerUid = currentUser.uid;
+          saveLocal();
+          if(currentUser) await uploadFullDatasetToCloud(currentUser, DB).catch(()=>{});
+          goRoot("home"); toast("Backup restored");
+        });
+      }catch(e){ toast("That is not a valid FinMate backup"); }
+    };
+    rd.readAsText(f);
+  });
+}
+
+function resetAll(){
+  const msg = currentUser
+    ? "This clears data stored in this browser and signs out. Your cloud backup remains untouched unless deleted separately."
+    : "Every local transaction, account, goal and your PIN will be permanently removed from this browser.";
+  confirmSheet("Erase local data?", msg, "Erase Local Data", async ()=>{
+    if(currentUser && fb){
+      stopCloudListeners();
+      await fb.sdk.signOut(fb.auth).catch(()=>{});
+      currentUser = null;
+    }
+    try{ localStorage.removeItem(STORE_KEY); }catch(e){}
+    DB = defaultDB(); locked = false;
+    setupStage = "welcome"; setupBalances = {}; pinBuf = ""; pinMode = "unlock"; pinFirst = "";
+    nav = [{screen:"home", params:{}}];
+    syncStatus = navigator.onLine ? "guest" : "offline";
+    render(); toast("Local data erased");
+  });
+}
+
+/* ---------------- Profile & Goals ---------------- */
+function captureProfile(){
+  const n = document.getElementById("pf-name");
+  if(!n) return;
+  DB.profile.name = n.value.trim().slice(0,120);
+  DB.profile.mobile = ((document.getElementById("pf-mobile")||{}).value || "").slice(0,32);
+  DB.profile.motivation = ((document.getElementById("pf-mot")||{}).value || "").slice(0,1000);
+  DB.profile.rules = ((document.getElementById("pf-rules")||{}).value || "").slice(0,2000);
+  saveLocal();
+}
+
+function viewProfile(){
+  const p = DB.profile;
+  return `
+  ${topBar("Profile & Goals", `<button class="icon-btn" data-act="back" aria-label="Back">${svg("back")}</button>`)}
+  <div class="page" style="max-width:740px">
+    <div class="cols">
+      <div class="col">
+        <div class="card">
+          <div style="text-align:center;padding:6px 0 18px">
+            <button class="avatar" style="width:82px;height:82px;font-size:30px;margin:0 auto" data-act="pickPhoto" aria-label="Change profile photo">
+              ${p.photo?`<img src="${p.photo}" alt="Profile">`:(p.name?esc(p.name[0].toUpperCase()):svg("user",34))}
+            </button>
+            <button class="link" style="margin-top:8px;display:block;margin-left:auto;margin-right:auto" data-act="pickPhoto">Change photo</button>
+            ${p.photo?`<button class="muted" style="font-size:12px;margin-top:6px" data-act="removePhoto">Remove photo</button>`:""}
+          </div>
+          <div class="field"><label for="pf-name">Name</label><input id="pf-name" value="${esc(p.name)}" placeholder="Your name"></div>
+          <div class="field"><label for="pf-mobile">Mobile</label><input id="pf-mobile" type="tel" inputmode="tel" value="${esc(p.mobile)}" placeholder="01XXXXXXXXX"></div>
+          <div class="field"><label for="pf-mot">Why am I saving? (motivation)</label>
+            <textarea id="pf-mot" rows="2" placeholder="e.g. A new laptop for university">${esc(p.motivation)}</textarea></div>
+          <div class="field"><label for="pf-rules">My money rules</label>
+            <textarea id="pf-rules" rows="3" placeholder="e.g. Save 20% of every allowance">${esc(p.rules)}</textarea></div>
+          <button class="btn primary" data-act="saveProfile">Save Profile</button>
+        </div>
+      </div>
+      <div class="col">
+        <div class="section-head" style="margin-top:0"><h3>Savings Goals</h3><button class="link" data-act="addGoal">+ New goal</button></div>
+        ${DB.goals.length ? DB.goals.map(g=>{
+          const saved = goalSaved(g);
+          const pct = g.target>0 ? clamp(saved/g.target*100,0,100) : 0;
+          return `<div class="card" style="margin-bottom:10px">
+            <div class="between">
+              <div style="font-size:14.5px;font-weight:700">${esc(g.name)}</div>
+              <button class="icon-btn plain" style="color:var(--red)" aria-label="Delete ${esc(g.name)}" data-act="delGoal" data-id="${g.id}">${svg("trash",17)}</button>
+            </div>
+            <div class="muted" style="font-size:12px;margin:2px 0 10px">${fmtDate(g.start)} → ${fmtDate(g.end)}</div>
+            <div class="between" style="margin-bottom:6px">
+              <span class="muted num" style="font-size:12px;font-weight:600">${fmt(saved)} of ${fmt(g.target)}</span>
+              <span class="muted num" style="font-size:12px;font-weight:700">${Math.round(pct)}%</span>
+            </div>
+            <div class="prog"><i style="width:${pct}%"></i></div>
+          </div>`;}).join("")
+          : `<div class="card flat muted" style="font-size:13px;text-align:center;padding:24px">No goals yet. Goals track savings deposited between two dates.</div>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+function addGoalSheet(){
+  captureProfile();
+  formSheet({
+    title:"New Savings Goal",
+    fields:[
+      {id:"name", label:"Goal name", placeholder:"e.g. New phone"},
+      {id:"target", label:"Target amount (৳)", type:"number", inputmode:"decimal", placeholder:"0"},
+      {id:"start", label:"Start date", type:"date", value:todayStr()},
+      {id:"end", label:"End date", type:"date"}
+    ],
+    ok:"Create Goal",
+    onOk: v=>{
+      const target = num(v.target);
+      if(!v.name.trim()){ toast("Enter a goal name"); return false; }
+      if(!(target>0)){ toast("Enter a target amount"); return false; }
+      if(!v.start || !v.end || v.end < v.start){ toast("Choose a valid date range"); return false; }
+      const g = {id:uid(), name:v.name.trim().slice(0,120), target:round2(target), start:v.start, end:v.end, clientUpdatedAt:Date.now()};
+      DB.goals.push(g);
+      saveLocal(); toast("Goal created");
+      syncEntity("goals", "goal", g).catch(()=>{});
+    }
+  });
+}
+
+function setPhoto(file){
+  const rd = new FileReader();
+  rd.onload = ()=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const S = 256, c = document.createElement("canvas");
+      c.width = c.height = S;
+      const side = Math.min(img.width, img.height);
+      c.getContext("2d").drawImage(img, (img.width-side)/2, (img.height-side)/2, side, side, 0, 0, S, S);
+      captureProfile();
+      DB.profile.photo = c.toDataURL("image/jpeg", .78);
+      saveLocal(); render();
+      syncPrivateProfile().catch(()=>{});
+    };
+    img.onerror = ()=>toast("Could not read that image");
+    img.src = rd.result;
+  };
+  rd.readAsDataURL(file);
+}
+
+/* ---------------- Accounts ---------------- */
+function viewAccounts(){
+  const {bal} = balances();
+  return `
+  ${topBar("Accounts", `<button class="icon-btn" data-act="back" aria-label="Back">${svg("back")}</button>`,
+    `<button class="icon-btn" data-act="addAccount" aria-label="Add account">${svg("plus")}</button>`)}
+  <div class="page" style="max-width:740px">
+    ${DB.accounts.map(a=>`
+      <div class="li" style="${a.archived?"opacity:.58":""}">
+        ${acctLogo(a,true)}
+        <div class="grow">
+          <div class="t">${esc(a.name)}</div>
+          <div class="s">${a.type==="cash"?"Cash":"Bank / Mobile banking"} · <span class="num">${fmt(bal[a.id]||0)}</span>${a.archived?" · Archived":""}</div>
+        </div>
+        <button class="icon-btn plain" aria-label="Rename ${esc(a.name)}" data-act="renameAcct" data-id="${a.id}">${svg("edit",17)}</button>
+        <button class="btn ghost sm" data-act="archiveAcct" data-id="${a.id}">${a.archived?"Restore":"Archive"}</button>
+      </div>`).join("")}
+    <div class="muted" style="font-size:12px;line-height:1.55;margin-top:8px">
+      Archived accounts are hidden when adding transactions. An account can be archived only when its balance is zero.
+    </div>
+  </div>`;
+}
+
+/* ---------------- Visual Viewport & Mobile Keyboard Fix ---------------- */
+(function initViewportKeyboardHandler(){
+  const root = document.documentElement;
+  let focusScrollTimer = null;
+
+  function isTextControl(el){
+    if(!el) return false;
+    const tag = el.tagName;
+    if(tag === "TEXTAREA") return true;
+    if(tag === "INPUT"){
+      const tp = (el.type||"text").toLowerCase();
+      return !["button","submit","reset","checkbox","radio","file","color","range"].includes(tp);
+    }
+    return false;
+  }
+
+  let baselineH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  let lastW = window.innerWidth;
+
+  function updateViewport(){
+    const vv = window.visualViewport;
+    const vvh = vv ? vv.height : window.innerHeight;
+    const vvTop = vv ? vv.offsetTop : 0;
+    const layoutH = window.innerHeight;
+    if(Math.abs(window.innerWidth - lastW) > 30){
+      lastW = window.innerWidth;
+      baselineH = vvh;
+    } else if(!isTextControl(document.activeElement) && vvh > baselineH){
+      baselineH = vvh;
+    } else if(!isTextControl(document.activeElement) && Math.abs(vvh - baselineH) < 40){
+      baselineH = Math.max(baselineH, vvh);
+    }
+    const bottomInset = vv ? Math.max(0, Math.round(layoutH - (vvTop + vvh))) : 0;
+    const active = document.activeElement;
+    const isSmallScreen = window.matchMedia("(max-width: 899px)").matches;
+    const keyboardOpen = isSmallScreen && isTextControl(active) && (
+      bottomInset > 100 || (baselineH - vvh) > 110
+    );
+
+    root.style.setProperty("--vvh", `${Math.round(vvh)}px`);
+    root.style.setProperty("--vv-bottom-inset", `${bottomInset}px`);
+    document.body.classList.toggle("keyboard-open", !!keyboardOpen);
+  }
+
+  function scrollFocusedIntoView(){
+    const el = document.activeElement;
+    if(!isTextControl(el)) return;
+    clearTimeout(focusScrollTimer);
+    focusScrollTimer = setTimeout(()=>{
+      try{
+        el.scrollIntoView({ block:"center", inline:"nearest", behavior:"smooth" });
+      }catch(_e){}
+    }, 140);
+  }
+
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize", ()=>{
+      updateViewport();
+      scrollFocusedIntoView();
+    });
+    window.visualViewport.addEventListener("scroll", updateViewport);
+  }
+  window.addEventListener("resize", updateViewport);
+  document.addEventListener("focusin", (e)=>{
+    updateViewport();
+    if(isTextControl(e.target)) scrollFocusedIntoView();
+  });
+  document.addEventListener("focusout", ()=>{
+    setTimeout(updateViewport, 80);
+  });
+  updateViewport();
+})();
+
+/* ---------------- Global Event Delegation ---------------- */
+document.addEventListener("click", async e=>{
+  const el = e.target.closest("[data-act]");
+  if(!el) return;
+  const a = el.dataset.act, ds = el.dataset;
+
+  switch(a){
+    case "noop": break;
+    case "nav":
+      if(cur().screen==="profile") captureProfile();
+      go(ds.screen, ds.id?{id:ds.id}:{}); break;
+    case "tab":
+      if(cur().screen==="profile") captureProfile();
+      goRoot(ds.tab); break;
+    case "openAdd": openAddSheet(); break;
+    case "addPick": sheet = null; sheetCb = null; go("form",{kind:ds.kind}); break;
+    case "toggleBank": {
+      bankOpen = !bankOpen;
+      const pn = $(".bank-panel"); if(pn) pn.classList.toggle("open", bankOpen);
+      const sp = el.querySelector("span"); if(sp) sp.style.transform = `rotate(${bankOpen?90:0}deg)`;
+      el.setAttribute("aria-expanded", bankOpen?"true":"false");
+      break; }
+    case "txdetail": go("txdetail",{id:ds.id}); break;
+    case "back": if(cur().screen==="profile") captureProfile(); goBack(); break;
+    case "editTx": go("form",{id:ds.id}); break;
+    case "deleteTx":
+      confirmSheet("Delete transaction?","Your balances will be updated across all synced devices.","Delete",()=>{
+        const list = DB.transactions.filter(t=>t.id!==ds.id);
+        const err = validateLedger(list);
+        if(err){ toast("Can't delete: "+err); return; }
+        DB.transactions = list;
+        saveLocal();
+        toast("Transaction deleted");
+        goBack();
+        deleteCloudEntity("transactions", ds.id).catch(()=>{});
+      });
+      break;
+    case "saveForm": saveForm(ds.kind, ds.id||null); break;
+    case "toggleFilters": histShowFilters = !histShowFilters; render(); break;
+    case "histType": histFilter.type = ds.val; render(); break;
+    case "loanTab": loanTab = ds.val; render(); break;
+    case "newLoan": go("form",{kind:ds.kind}); break;
+    case "personAct": go("form",{kind:ds.kind, personId:ds.id}); break;
+    case "renamePerson": {
+      const p = DB.persons.find(x=>x.id===ds.id); if(!p) break;
+      formSheet({title:"Rename Person", fields:[{id:"name", label:"Name", value:p.name}], onOk:v=>{
+        if(!v.name.trim()){ toast("Enter a name"); return false; }
+        p.name = v.name.trim().slice(0,100);
+        p.clientUpdatedAt = Date.now();
+        saveLocal(); toast("Renamed");
+        syncEntity("persons", "person", p).catch(()=>{});
+      }});
+      break; }
+    case "deletePerson":
+      confirmSheet("Remove person?","They have no transactions, so nothing else changes.","Remove",()=>{
+        DB.persons = DB.persons.filter(p=>p.id!==ds.id);
+        saveLocal(); goBack();
+        deleteCloudEntity("persons", ds.id).catch(()=>{});
+      });
+      break;
+
+    /* Auth & Migration */
+    case "googleSignIn": signInWithGoogle(); break;
+    case "continueGuest":
+      DB._meta.authChoiceDone = true; saveLocal();
+      setupStage = "balances"; render(); break;
+    case "setupToPin":
+      collectSetupBalances(); setupStage = "pin"; pinMode = "set"; pinBuf = ""; pinFirst = ""; render(); break;
+    case "setupSkipAll":
+      setupBalances = {}; finishSetup(); break;
+    case "setupSkipPin":
+      finishSetup(); break;
+    case "setupBack":
+      setupStage = "balances"; pinMode = "unlock"; pinBuf = ""; pinFirst = ""; render(); break;
+    case "logoutPrompt": promptLogout(); break;
+    case "logoutKeep": performLogout(false); break;
+    case "logoutClear": performLogout(true); break;
+    case "syncNow":
+      if(currentUser){
+        syncStatus = "syncing"; updateSyncBadgesOnly();
+        await uploadFullDatasetToCloud(currentUser, DB).catch(()=>{});
+        toast("Sync complete");
+      }
+      break;
+    case "retrySync":
+      if(currentUser){ handleAuthenticatedUser(currentUser); }
+      break;
+    case "setConflict":
+      migrationDecisions[ds.key] = ds.val;
+      openConflictResolutionModal();
+      break;
+    case "applyMigrationMerge":
+      if(migrationConflictPlan){
+        const { user, plan, cloud } = migrationConflictPlan;
+        const { merged, uploads } = applyConflictDecisions(plan, migrationDecisions);
+        try{
+          await applyMergedPlanAndSync(user, merged, uploads, cloud);
+          migrationConflictPlan = null;
+          closeSheet();
+          toast("Data merged and synced");
+        }catch(err){
+          toast("Merge failed: " + (err.message||"Error"));
+        }
+      }
+      break;
+
+    /* Lock */
+    case "pin": pinKey(ds.k); break;
+    case "bioUnlock": bioUnlock(); break;
+
+    /* Sheets */
+    case "closeSheet": closeSheet(); break;
+    case "sheetOk": sheetOk(); break;
+
+    /* Reports */
+    case "reportPeriod": repPeriod = ds.val; render(); break;
+    case "exportCSV": exportCSV(); break;
+    case "printReport": printReport(); break;
+
+    /* Settings */
+    case "theme":
+      DB.settings.theme = ds.val; saveLocal(); render();
+      syncPrivateProfile().catch(()=>{});
+      break;
+    case "changePin": changePinSheet(); break;
+    case "removePin": removePinSheet(); break;
+    case "toggleBio":
+      if(DB.settings.biometric){
+        DB.settings.biometric = false; DB.settings.bioId = null; saveLocal(); render(); toast("Fingerprint unlock turned off");
+      } else bioEnroll();
+      break;
+    case "openingBal": openingBalanceSheet(); break;
+    case "manageCats": manageList("cat"); break;
+    case "manageSrc": manageList("src"); break;
+    case "addCat": case "addSrc": {
+      const name = ($("#newitem")||{}).value; const n = (name||"").trim();
+      if(!n){ toast("Enter a name"); break; }
+      if(a==="addCat"){
+        if(DB.categories.some(c=>c.name.toLowerCase()===n.toLowerCase())){ toast("Already exists"); break; }
+        const cat = {id:uid(), name:n.slice(0,64), clientUpdatedAt:Date.now()};
+        DB.categories.push(cat); saveLocal(); manageList("cat");
+        syncEntity("categories", "category", cat).catch(()=>{});
+      } else {
+        if(DB.sources.some(s=>s.toLowerCase()===n.toLowerCase())){ toast("Already exists"); break; }
+        DB.sources.push(n.slice(0,80)); saveLocal(); manageList("src");
+        syncPrivateProfile().catch(()=>{});
+      }
+      break; }
+    case "delCat":
+      if(DB.transactions.some(t=>t.categoryId===ds.id)){ toast("Category is used by transactions"); break; }
+      DB.categories = DB.categories.filter(c=>c.id!==ds.id); saveLocal(); manageList("cat");
+      deleteCloudEntity("categories", ds.id).catch(()=>{});
+      break;
+    case "delSrc":
+      DB.sources.splice(+ds.id,1); saveLocal(); manageList("src");
+      syncPrivateProfile().catch(()=>{});
+      break;
+    case "exportBackup": exportBackup(); break;
+    case "importBackup": importBackup(); break;
+    case "resetAll": resetAll(); break;
+
+    /* Profile */
+    case "saveProfile":
+      captureProfile(); toast("Profile saved"); render();
+      syncPrivateProfile().catch(()=>{});
+      break;
+    case "pickPhoto": captureProfile(); pickFile("image/*", setPhoto); break;
+    case "removePhoto":
+      captureProfile(); DB.profile.photo = null; saveLocal(); render();
+      syncPrivateProfile().catch(()=>{});
+      break;
+    case "addGoal": addGoalSheet(); break;
+    case "delGoal":
+      captureProfile();
+      confirmSheet("Delete goal?","Your savings and transactions are not affected.","Delete",()=>{
+        DB.goals = DB.goals.filter(g=>g.id!==ds.id); saveLocal();
+        deleteCloudEntity("goals", ds.id).catch(()=>{});
+      });
+      break;
+
+    /* Accounts */
+    case "addAccount":
+      formSheet({title:"New Account", fields:[
+        {id:"name", label:"Account name", placeholder:"e.g. City Bank"},
+        {id:"type", label:"Type", type:"select", value:"bank", options:[{v:"bank",l:"Bank / Mobile banking"},{v:"cash",l:"Cash"}]}
+      ], ok:"Add Account", onOk:v=>{
+        const n = v.name.trim().slice(0,80);
+        if(!n){ toast("Enter a name"); return false; }
+        if(DB.accounts.some(x=>x.name.toLowerCase()===n.toLowerCase())){ toast("An account with that name exists"); return false; }
+        const acct = {id:uid(), name:n, type:v.type, logo:"other", archived:false, clientUpdatedAt:Date.now()};
+        DB.accounts.push(acct); saveLocal(); toast("Account added");
+        syncEntity("accounts", "account", acct).catch(()=>{});
+      }});
+      break;
+    case "renameAcct": {
+      const ac = DB.accounts.find(x=>x.id===ds.id); if(!ac) break;
+      formSheet({title:"Rename Account", fields:[{id:"name", label:"Name", value:ac.name}], onOk:v=>{
+        if(!v.name.trim()){ toast("Enter a name"); return false; }
+        ac.name = v.name.trim().slice(0,80); ac.clientUpdatedAt = Date.now();
+        saveLocal(); toast("Renamed");
+        syncEntity("accounts", "account", ac).catch(()=>{});
+      }});
+      break; }
+    case "archiveAcct": {
+      const ac = DB.accounts.find(x=>x.id===ds.id); if(!ac) break;
+      if(!ac.archived && round2(balances().bal[ac.id]||0)!==0){ toast("Move the balance out before archiving"); break; }
+      ac.archived = !ac.archived; ac.clientUpdatedAt = Date.now();
+      saveLocal(); render();
+      syncEntity("accounts", "account", ac).catch(()=>{});
+      break; }
+  }
+});
+
+/* Back button / hardware PIN keyboard / auto-lock */
+window.addEventListener("popstate", (e)=>{
+  if(ignoreNextPop > 0){ ignoreNextPop--; return; }
+  const targetDepth = e?.state?.d;
+  if(typeof targetDepth === "number" && nav.length <= targetDepth) return;
+  back();
+});
+
+document.addEventListener("keydown", e=>{
+  const onPin = locked || (!DB.settings.setupDone && setupStage==="pin");
+  if(!onPin) return;
+  if(/^\d$/.test(e.key)) pinKey(e.key);
+  else if(e.key==="Backspace") pinKey("del");
+});
+
+document.addEventListener("visibilitychange", ()=>{
+  if(document.hidden){ hiddenAt = Date.now(); return; }
+  if(DB.settings.pinHash && DB.settings.setupDone && !locked && hiddenAt){
+    const mins = (Date.now() - hiddenAt) / 60000;
+    if(mins >= DB.settings.autoLock){
+      locked = true; pinBuf = ""; pinMode = "unlock"; sheet = null; sheetCb = null; render();
+    }
+  }
+  hiddenAt = 0;
+});
+
+/* Boot */
+history.replaceState({d:1}, "");
+render();
+initFirebase();
+</script>
+</body>
+</html>
